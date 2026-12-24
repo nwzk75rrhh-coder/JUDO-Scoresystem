@@ -630,11 +630,13 @@
             </div>
             <div class="flex items-center gap-1.5 text-xs">
               <span class="font-bold text-slate-400">試合時間:</span>
-              <select id="regulationTimeSelect" onchange="changeRegulationTime(this.value)" class="rounded-lg bg-slate-100 dark:bg-judo-950 border border-slate-300 dark:border-slate-700 px-2 py-0.5 font-mono-num font-bold">
-                <option value="180" selected>3:00 (少年/中学)</option>
-                <option value="240">4:00 (IJF公式/一般)</option>
-                <option value="300">5:00</option>
-              </select>
+             <select id="regulationTimeSelect" onchange="changeRegulationTime(this.value)" class="rounded-lg bg-slate-100 dark:bg-judo-950 border border-slate-300 dark:border-slate-700 px-2 py-0.5 font-mono-num font-bold">
+  <option value="120">2:00 (少年/幼児)</option>
+  <option value="150">2:30</option>
+  <option value="180" selected>3:00 (少年/中学)</option>
+  <option value="240">4:00 (IJF公式/一般)</option>
+  <option value="300">5:00</option>
+</select>
             </div>
           </div>
 
@@ -2690,16 +2692,16 @@
     }
 
     function changeRegulationTime(val) {
-      liveRegulationSec = Number(val) || 180;
-      const m = getCurrentMatch();
-      if (m) {
-        m.regulationSec = liveRegulationSec;
-        saveToStorage();
-      }
-      const maxTick = document.getElementById("liveTimelineMaxTick");
-      if (maxTick) maxTick.textContent = `${Math.floor(liveRegulationSec / 60)}:00 (終了)`;
-      updateLiveTimerDisplay();
-    }
+  liveRegulationSec = Number(val) || 180;
+  const m = getCurrentMatch();
+  if (m) {
+    m.regulationSec = liveRegulationSec;
+    saveToStorage();
+  }
+  const maxTick = document.getElementById("liveTimelineMaxTick");
+  if (maxTick) maxTick.textContent = `${formatTimeSec(liveRegulationSec)} (終了)`;
+  updateLiveTimerDisplay();
+}
 
     function awardOsaekomiScore(actor, resultType, holdSecStr, isGoldenScore = false) {
       const m = getCurrentMatch();
