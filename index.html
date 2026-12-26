@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="ja" class="dark">
 <head>
   <meta charset="UTF-8" />
@@ -265,8 +266,10 @@
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-judo-950 dark:text-slate-100 min-h-screen flex flex-col selection:bg-blue-600 selection:text-white">
 
-  <!-- 保存済み選手名の入力候補リスト（ローカル保存と自動連動） -->
+  <!-- 保存済み選手名・大会名・階級の入力候補リスト（ローカル保存と自動連動） -->
   <datalist id="savedPlayersDatalist"></datalist>
+  <datalist id="savedTournamentsDatalist"></datalist>
+  <datalist id="savedCategoriesDatalist"></datalist>
 
   <!-- コンパクト・トップナビゲーションバー（分析画面最大化レイアウト） -->
   <header class="sticky top-0 z-40 bg-white/95 dark:bg-judo-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-2.5 sm:px-5 py-1.5 shadow-xs">
@@ -385,7 +388,7 @@
   <!-- スリム・公式スコアボード・バー（分析画面を広く確保＋勝敗プルダウン連動） -->
   <section class="bg-white dark:bg-judo-900 border-b border-slate-200 dark:border-slate-800 px-2.5 sm:px-5 py-1.5">
     <div class="max-w-[1600px] mx-auto flex flex-col xl:flex-row xl:items-center justify-between gap-1.5">
-      <!-- 大会メタ情報（コンパクト1列） -->
+      <!-- 大会メタ情報（コンパクト1列＋プルダウン切替） -->
       <div class="flex items-center gap-1.5 flex-wrap text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
         <span id="headerTournament" class="font-bold text-slate-800 dark:text-slate-200">大会名</span>
         <span>•</span>
@@ -555,7 +558,7 @@
                 <select id="hudWhitePlayerSelect" onchange="onSavedPlayerSelectChange('white', this)" class="saved-player-select max-w-[85px] sm:max-w-[110px] text-[10px] font-extrabold rounded bg-slate-900 border border-slate-500 px-1 py-0.5 text-white focus:outline-none cursor-pointer" title="白選手をプルダウン選択">
                   <option value="">白選手▼</option>
                 </select>
-                <span id="hudWhiteScoreText" class="font-mono-num text-xs font-black text-amber-300 shrink-0">0-0-0</span>
+                <span id="hudWhiteScoreText" class="font-mono-num text-[11px] sm:text-xs font-black text-amber-300 shrink-0">I:0 W:0 Y:0 S:0</span>
               </div>
 
               <!-- 拡大表示中でも直接操作できる試合タイマーコントロール -->
@@ -568,7 +571,7 @@
               </div>
 
               <div class="flex items-center gap-1 min-w-0">
-                <span id="hudBlueScoreText" class="font-mono-num text-xs font-black text-blue-200 shrink-0">0-0-0</span>
+                <span id="hudBlueScoreText" class="font-mono-num text-[11px] sm:text-xs font-black text-blue-200 shrink-0">I:0 W:0 Y:0 S:0</span>
                 <select id="hudBluePlayerSelect" onchange="onSavedPlayerSelectChange('blue', this)" class="saved-player-select max-w-[85px] sm:max-w-[110px] text-[10px] font-extrabold rounded bg-slate-900 border border-blue-500 px-1 py-0.5 text-blue-200 focus:outline-none cursor-pointer" title="青/赤選手をプルダウン選択">
                   <option value="">青選手▼</option>
                 </select>
@@ -633,20 +636,21 @@
                 <!-- タイムライン2レーン -->
                 <div class="flex items-center gap-1.5">
                   <span class="w-8 text-[9px] font-black text-slate-200 shrink-0">WHITE</span>
-                  <div id="hudTimelineLaneWhite" class="relative flex-1 h-3.5 rounded bg-slate-900/90 border border-slate-600/80 overflow-visible">
+                  <div id="hudTimelineLaneWhite" class="relative flex-1 h-4 rounded bg-slate-900/90 border border-slate-600/80 overflow-visible">
                     <div id="hudCursorWhite" class="absolute top-0 bottom-0 w-0.5 bg-rose-500 z-20 pointer-events-none" style="left: 0%;"></div>
                   </div>
                 </div>
                 <div class="flex items-center gap-1.5">
                   <span id="hudTimelineOppLabel" class="w-8 text-[9px] font-black text-blue-300 shrink-0">BLUE</span>
-                  <div id="hudTimelineLaneBlue" class="relative flex-1 h-3.5 rounded bg-blue-950/50 border border-blue-500/50 overflow-visible">
+                  <div id="hudTimelineLaneBlue" class="relative flex-1 h-4 rounded bg-blue-950/50 border border-blue-500/50 overflow-visible">
                     <div id="hudCursorBlue" class="absolute top-0 bottom-0 w-0.5 bg-rose-500 z-20 pointer-events-none" style="left: 0%;"></div>
                   </div>
                 </div>
-                <!-- 攻勢比率バランスバー -->
+                <!-- 凡例＋攻勢比率バランスバー -->
                 <div class="pt-0.5">
-                  <div class="flex items-center justify-between text-[10px] font-extrabold text-slate-200 mb-0.5">
+                  <div class="flex flex-wrap items-center justify-between text-[9px] font-extrabold text-slate-300 mb-0.5 gap-2">
                     <span id="hudRatioWhiteText">白 攻勢比率: 50% (0回)</span>
+                    <span class="text-slate-400">【I】一本 【W】技あり 【Y】有効 【S】指導</span>
                     <span id="hudRatioBlueText" class="text-blue-300">青 攻勢比率: 50% (0回)</span>
                   </div>
                   <div id="hudRatioOppBar" class="w-full h-2 rounded-full bg-blue-600 overflow-hidden flex border border-slate-600">
@@ -948,13 +952,15 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider">試合時間軸アタック＆スコア・タイムライン（クリックでマーカー編集）</h3>
           <div class="flex flex-wrap items-center gap-3 text-[11px] font-bold">
+            <span class="flex items-center gap-1"><span class="w-4 h-4 rounded-xs bg-amber-400 text-slate-950 font-black text-[10px] inline-flex items-center justify-center">I</span>一本</span>
+            <span class="flex items-center gap-1"><span class="w-4 h-4 rounded-xs bg-amber-500 text-slate-950 font-black text-[10px] inline-flex items-center justify-center">W</span>技あり</span>
+            <span class="flex items-center gap-1"><span class="w-4 h-4 rounded-xs bg-emerald-500 text-white font-black text-[10px] inline-flex items-center justify-center">Y</span>有効</span>
+            <span class="flex items-center gap-1"><span class="w-4 h-4 rounded-xs bg-yellow-300 border border-yellow-600 text-slate-950 font-black text-[10px] inline-flex items-center justify-center">S</span>指導</span>
             <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-white border-2 border-slate-700 inline-block"></span>スモール</span>
             <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-blue-500 border border-white inline-block"></span>ビッグ</span>
             <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-purple-500 border border-white inline-block"></span>寝技展開</span>
             <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-cyan-500 border border-white inline-block"></span>解けた</span>
             <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-slate-950 border border-slate-400 inline-block"></span>バッド</span>
-            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-xs bg-amber-400 inline-block"></span>ポイント</span>
-            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-xs bg-yellow-300 border border-yellow-600 inline-block"></span>指導</span>
           </div>
         </div>
 
@@ -1457,7 +1463,7 @@
   <!-- PDF印刷専用コンテナ -->
   <div id="printReportContainer" aria-hidden="true"></div>
 
-  <!-- 新規・編集試合モーダル -->
+  <!-- 新規・編集試合モーダル（大会名・階級のプルダウン選択対応） -->
   <div id="matchModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white dark:bg-judo-900 border border-slate-300 dark:border-slate-700 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5">
@@ -1467,12 +1473,18 @@
       <div class="space-y-3 text-xs">
         <div id="modalTournamentDateGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label class="block font-bold text-slate-500 dark:text-slate-400 mb-1">大会名</label>
-            <input type="text" id="modalTournament" placeholder="例：全国柔道大会 2026" class="w-full rounded-lg bg-slate-100 dark:bg-judo-950 border border-slate-300 dark:border-slate-700 px-3 py-2 font-bold">
+            <label class="block font-bold text-slate-500 dark:text-slate-400 mb-1">大会名（プルダウン選択 / 入力）</label>
+            <select id="modalTournamentSelect" onchange="if(this.value) document.getElementById('modalTournament').value = this.value;" class="w-full mb-1 rounded-lg bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 font-bold cursor-pointer">
+              <option value="">過去の大会名から選択...</option>
+            </select>
+            <input type="text" id="modalTournament" list="savedTournamentsDatalist" placeholder="例：全国柔道大会 2026" class="w-full rounded-lg bg-slate-100 dark:bg-judo-950 border border-slate-300 dark:border-slate-700 px-3 py-2 font-bold">
           </div>
           <div id="modalCategoryWrapper">
-            <label class="block font-bold text-slate-500 dark:text-slate-400 mb-1">階級・ラウンド</label>
-            <input type="text" id="modalCategory" class="w-full rounded-lg bg-slate-100 dark:bg-judo-950 border border-slate-300 dark:border-slate-700 px-3 py-2 font-bold">
+            <label class="block font-bold text-slate-500 dark:text-slate-400 mb-1">階級・ラウンド（プルダウン選択 / 入力）</label>
+            <select id="modalCategorySelect" onchange="if(this.value) document.getElementById('modalCategory').value = this.value;" class="w-full mb-1 rounded-lg bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 font-bold cursor-pointer">
+              <option value="">過去の階級・ラウンドから選択...</option>
+            </select>
+            <input type="text" id="modalCategory" list="savedCategoriesDatalist" placeholder="例：男子 73kg級 決勝" class="w-full rounded-lg bg-slate-100 dark:bg-judo-950 border border-slate-300 dark:border-slate-700 px-3 py-2 font-bold">
           </div>
           <div id="modalDateWrapper" class="sm:col-span-2">
             <label class="block font-bold text-slate-500 dark:text-slate-400 mb-1">日時（試合日）</label>
@@ -1726,6 +1738,40 @@
     let competitionMode = "international";
 
     let deferredPwaPrompt = null;
+
+    // =========================================================================
+    // 1.1 大会名・階級の履歴候補リスト更新（プルダウン選択対応）
+    // =========================================================================
+    function refreshTournamentAndCategoryLists() {
+      const tourSet = new Set();
+      const catSet = new Set();
+
+      matches.forEach(m => {
+        if (m.tournament && m.tournament.trim()) tourSet.add(m.tournament.trim());
+        if (m.category && m.category.trim()) catSet.add(m.category.trim());
+      });
+
+      const tours = Array.from(tourSet);
+      const cats = Array.from(catSet);
+
+      const tDatalist = document.getElementById("savedTournamentsDatalist");
+      if (tDatalist) tDatalist.innerHTML = tours.map(t => `<option value="${escapeHtml(t)}">`).join("");
+
+      const cDatalist = document.getElementById("savedCategoriesDatalist");
+      if (cDatalist) cDatalist.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">`).join("");
+
+      const tSelect = document.getElementById("modalTournamentSelect");
+      if (tSelect) {
+        tSelect.innerHTML = `<option value="">過去の大会名から選択...</option>` +
+          tours.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+      }
+
+      const cSelect = document.getElementById("modalCategorySelect");
+      if (cSelect) {
+        cSelect.innerHTML = `<option value="">過去の階級・ラウンドから選択...</option>` +
+          cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      }
+    }
 
     // =========================================================================
     // 1.2 選手情報の端末ローカル保存・呼出・プルダウン連動機能
@@ -3488,7 +3534,7 @@
     function toggleCapturedClipPlayback() {
       const video = document.getElementById("liveCameraPreview");
       const btn = document.getElementById("btnToggleCapturedClipPlay");
-      if (!video) return;
+      if (!video || !isCapturedClipMode) return;
       if (video.paused) {
         video.play().catch(() => {});
         if (btn) btn.textContent = "⏸ 映像停止";
@@ -3498,44 +3544,38 @@
       }
     }
 
+    function stopLiveCamera() {
+      stopSimulatedCamera();
+      if (liveMediaRecorder && liveMediaRecorder.state !== "inactive") stopLiveRecording();
+      if (liveCameraStream) { liveCameraStream.getTracks().forEach(t => t.stop()); liveCameraStream = null; }
+      const video = document.getElementById("liveCameraPreview");
+      if (video) { video.srcObject = null; video.removeAttribute("src"); }
+      const section = document.getElementById("liveCameraSection");
+      if (section) section.classList.remove("hud-fullscreen-active");
+      document.getElementById("liveCameraActiveContainer").classList.add("hidden");
+      document.getElementById("liveCameraStandbyBar").classList.remove("hidden");
+      document.getElementById("btnToggleCapturedClipPlay").classList.add("hidden");
+      isCapturedClipMode = false;
+      isLiveScreenEmbedMode = false;
+    }
+
     function switchLiveCameraFacing() {
       liveCameraFacingMode = liveCameraFacingMode === "environment" ? "user" : "environment";
       startLiveCamera(false);
     }
 
     function toggleHudFullscreen() {
-      const sec = document.getElementById("liveCameraSection");
-      if (sec) sec.classList.toggle("hud-fullscreen-active");
-    }
-
-    function stopLiveCamera() {
-      stopSimulatedCamera();
-      if (liveCameraStream) {
-        liveCameraStream.getTracks().forEach(t => t.stop());
-        liveCameraStream = null;
-      }
-      const sec = document.getElementById("liveCameraSection");
-      const standby = document.getElementById("liveCameraStandbyBar");
-      const active = document.getElementById("liveCameraActiveContainer");
-      if (sec) sec.classList.remove("hud-fullscreen-active");
-      if (active) active.classList.add("hidden");
-      if (standby) standby.classList.remove("hidden");
+      const section = document.getElementById("liveCameraSection");
+      const btn = document.getElementById("btnToggleHudFullscreen");
+      if (!section) return;
+      const isFull = section.classList.toggle("hud-fullscreen-active");
+      if (btn) btn.textContent = isFull ? "🗗 通常表示" : "⛶ 拡大/横画面";
     }
 
     function toggleAutoStartCameraPref(checked) {
-      try { localStorage.setItem(AUTO_CAM_PREF_KEY, String(checked)); } catch (e) {}
+      try { localStorage.setItem(AUTO_CAM_PREF_KEY, String(!!checked)); } catch (e) {}
     }
 
-    function selectBestRecorderMimeType() {
-      const candidates = ["video/mp4", "video/mp4;codecs=h264", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
-      if (typeof MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported) return "";
-      for (const mime of candidates) {
-        if (MediaRecorder.isTypeSupported(mime)) return mime;
-      }
-      return "";
-    }
-
-    // 録画時の音声保存 ON/OFF 切替
     function toggleRecordAudio() {
       liveRecordAudioEnabled = !liveRecordAudioEnabled;
       const btn = document.getElementById("btnToggleRecAudio");
@@ -3543,18 +3583,23 @@
         if (liveRecordAudioEnabled) {
           btn.textContent = "🔊 音声ON";
           btn.className = "px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black transition";
+          showToast("🔊 録画時の音声保存をONにしました", "success");
         } else {
           btn.textContent = "🔇 音声OFF";
           btn.className = "px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold transition";
+          showToast("🔇 録画時の音声保存をOFFにしました", "info");
         }
       }
-      showToast(liveRecordAudioEnabled ? "🔊 録画時の音声保存を ON にしました" : "🔇 録画時の音声保存を OFF にしました", "info");
     }
 
-    // 映像＋スコア・タイムライン・攻勢比率をCanvasへ合成描画
+    // =========================================================================
+    // Canvas合成録画用フレーム描画（【I】【W】【Y】【S】スコア＆タイムライン凡例表示）
+    // =========================================================================
     function drawCompositeHudFrame(ctx, w, h, sourceEl) {
+      // 背景クリア & 元映像のアスペクト比維持描画
       ctx.fillStyle = "#020617";
       ctx.fillRect(0, 0, w, h);
+
       if (sourceEl) {
         const sw = sourceEl.videoWidth || sourceEl.width || w;
         const sh = sourceEl.videoHeight || sourceEl.height || h;
@@ -3562,176 +3607,271 @@
           const scale = Math.min(w / sw, h / sh);
           const dw = sw * scale;
           const dh = sh * scale;
-          ctx.drawImage(sourceEl, (w - dw) / 2, (h - dh) / 2, dw, dh);
+          const dx = (w - dw) / 2;
+          const dy = (h - dh) / 2;
+          ctx.drawImage(sourceEl, dx, dy, dw, dh);
         }
       }
 
       const m = getCurrentMatch();
       if (!m) return;
-      const stats = computeMatchStats(m);
-      const theme = getOpponentTheme();
+      const events = m.events || [];
+      const oppTheme = getOpponentTheme();
 
-      // 上部スコア＆タイマーバー
+      // スコア＆アタック集計（I / W / Y / S）
+      let wI = 0, wW = 0, wY = 0, wS = 0, wSmall = 0, wBig = 0;
+      let bI = 0, bW = 0, bY = 0, bS = 0, bSmall = 0, bBig = 0;
+      events.forEach(ev => {
+        if (ev.actor === "white") {
+          if (ev.result === "IPPON") wI++;
+          else if (ev.result === "WAZA-ARI") wW++;
+          else if (ev.result === "YUKO") wY++;
+          else if (ev.result === "SHIDO") wS++;
+          if (ev.attackType === "SMALL") wSmall++;
+          else if (ev.attackType === "BIG") wBig++;
+        } else {
+          if (ev.result === "IPPON") bI++;
+          else if (ev.result === "WAZA-ARI") bW++;
+          else if (ev.result === "YUKO") bY++;
+          else if (ev.result === "SHIDO") bS++;
+          if (ev.attackType === "SMALL") bSmall++;
+          else if (ev.attackType === "BIG") bBig++;
+        }
+      });
+
+      const wEff = wSmall + wBig;
+      const bEff = bSmall + bBig;
+      const totEff = wEff + bEff;
+      const wPct = totEff === 0 ? 50 : Math.round((wEff / totEff) * 100);
+      const bPct = totEff === 0 ? 50 : (100 - wPct);
+
+      // 1. 上部スコアボード＆試合時計バー
+      const topBarH = 54;
+      const padX = 20;
       ctx.fillStyle = "rgba(2, 6, 23, 0.85)";
-      ctx.fillRect(16, 12, w - 32, 48);
-      ctx.strokeStyle = "rgba(100, 116, 139, 0.65)";
+      ctx.fillRect(padX, 14, w - padX * 2, topBarH);
+      ctx.strokeStyle = "rgba(100, 116, 139, 0.7)";
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(16, 12, w - 32, 48);
+      ctx.strokeRect(padX, 14, w - padX * 2, topBarH);
 
-      ctx.font = "bold 20px Inter, sans-serif";
+      // 白選手名・スコア（【I】【W】【Y】【S】形式）
       ctx.fillStyle = "#ffffff";
+      ctx.fillRect(padX + 12, 31, 14, 18);
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 18px sans-serif";
       ctx.textAlign = "left";
-      ctx.fillText(`⬜ ${m.white.name}`, 32, 43);
+      ctx.textBaseline = "middle";
+      const wName = (m.white?.name || "白選手").slice(0, 10);
+      ctx.fillText(wName, padX + 34, 41);
 
-      ctx.fillStyle = "#fbbf24";
-      ctx.font = "bold 22px monospace";
-      ctx.fillText(`${stats.white.ippon}-${stats.white.waza}-${stats.white.yuko}`, 240, 44);
+      ctx.fillStyle = "#fcd34d";
+      ctx.font = "bold 16px monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(`【I】${wI} 【W】${wW} 【Y】${wY} 【S】${wS}`, w / 2 - 96, 41);
 
+      // 中央 試合時計
       const remaining = Math.max(0, liveRegulationSec - liveElapsedSec);
       const isGS = liveElapsedSec > liveRegulationSec;
       const clockStr = (isGS ? "GS " : "") + formatTimeSec(isGS ? (liveElapsedSec - liveRegulationSec) : remaining);
-      ctx.fillStyle = isGS ? "#fbbf24" : "#34d399";
-      ctx.font = "bold 26px monospace";
-      ctx.textAlign = "center";
-      ctx.fillText(clockStr, w / 2, 45);
-
-      ctx.fillStyle = competitionMode === "domestic" ? "#fda4af" : "#93c5fd";
-      ctx.font = "bold 22px monospace";
-      ctx.textAlign = "right";
-      ctx.fillText(`${stats.blue.ippon}-${stats.blue.waza}-${stats.blue.yuko}`, w - 240, 44);
-
-      ctx.fillStyle = competitionMode === "domestic" ? "#fecdd3" : "#bfdbfe";
-      ctx.font = "bold 20px Inter, sans-serif";
-      ctx.fillText(`${m.blue.name} ${competitionMode === "domestic" ? "🟥" : "🟦"}`, w - 32, 43);
-
-      // 下部タイムライン＆攻勢比率バー
-      const panelH = 88;
-      const py = h - panelH - 12;
-      ctx.fillStyle = "rgba(2, 6, 23, 0.85)";
-      ctx.fillRect(16, py, w - 32, panelH);
-      ctx.strokeStyle = "rgba(100, 116, 139, 0.55)";
-      ctx.strokeRect(16, py, w - 32, panelH);
-
-      const laneX = 86;
-      const laneW = w - laneX - 32;
-      const maxTime = Math.max(liveRegulationSec, liveElapsedSec, 180);
-
-      // WHITEレーン
-      ctx.fillStyle = "#e2e8f0";
-      ctx.font = "bold 12px Inter, sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText("WHITE", 28, py + 23);
       ctx.fillStyle = "#0f172a";
-      ctx.fillRect(laneX, py + 12, laneW, 14);
-      ctx.strokeStyle = "#475569";
-      ctx.strokeRect(laneX, py + 12, laneW, 14);
+      ctx.fillRect(w / 2 - 80, 20, 160, 42);
+      ctx.strokeStyle = isGS ? "#fbbf24" : "#34d399";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(w / 2 - 80, 20, 160, 42);
+      ctx.fillStyle = isGS ? "#fbbf24" : "#34d399";
+      ctx.font = "bold 25px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(clockStr, w / 2, 41);
 
-      // BLUE/REDレーン
-      ctx.fillStyle = competitionMode === "domestic" ? "#fda4af" : "#93c5fd";
-      ctx.fillText(theme.engLabel, 28, py + 43);
-      ctx.fillStyle = competitionMode === "domestic" ? "rgba(136,19,55,0.45)" : "rgba(30,58,138,0.45)";
-      ctx.fillRect(laneX, py + 32, laneW, 14);
-      ctx.strokeStyle = competitionMode === "domestic" ? "#e11d48" : "#3b82f6";
-      ctx.strokeRect(laneX, py + 32, laneW, 14);
+      // 青/赤選手名・スコア（【I】【W】【Y】【S】形式）
+      const isDom = competitionMode === "domestic";
+      ctx.fillStyle = isDom ? "#e11d48" : "#2563eb";
+      ctx.fillRect(w - padX - 26, 31, 14, 18);
+      ctx.fillStyle = isDom ? "#fda4af" : "#93c5fd";
+      ctx.font = "bold 18px sans-serif";
+      ctx.textAlign = "right";
+      const bName = (m.blue?.name || `${oppTheme.shortLabel}選手`).slice(0, 10);
+      ctx.fillText(bName, w - padX - 34, 41);
 
-      // イベントマーカー描画
-      (m.events || []).forEach(ev => {
-        const pct = Math.max(0, Math.min(1, ev.timeSec / maxTime));
-        const mx = laneX + laneW * pct;
-        const my = ev.actor === "white" ? (py + 19) : (py + 39);
-        ctx.fillStyle = ev.result === "IPPON" || ev.result === "WAZA-ARI" || ev.result === "YUKO" ? "#fbbf24"
-          : ev.result === "SHIDO" ? "#fde047"
-          : ev.attackType === "BIG" ? "#3b82f6"
-          : ev.attackType === "NEWAZA" ? "#a855f7"
-          : ev.attackType === "BAD" ? "#0f172a"
-          : "#ffffff";
-        ctx.beginPath();
-        ctx.arc(mx, my, 4.5, 0, Math.PI * 2);
-        ctx.fill();
+      ctx.fillStyle = isDom ? "#fecdd3" : "#bfdbfe";
+      ctx.font = "bold 16px monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(`【I】${bI} 【W】${bW} 【Y】${bY} 【S】${bS}`, w / 2 + 96, 41);
+
+      // 2. 下部 タイムライン（2レーン＋マーカー文字＋凡例）＆攻勢比率バランスバー
+      const botBoxH = 98;
+      const botY = h - botBoxH - 12;
+      ctx.fillStyle = "rgba(2, 6, 23, 0.85)";
+      ctx.fillRect(padX, botY, w - padX * 2, botBoxH);
+      ctx.strokeStyle = "rgba(100, 116, 139, 0.7)";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(padX, botY, w - padX * 2, botBoxH);
+
+      const laneX = padX + 68;
+      const laneW = w - padX * 2 - 84;
+      const maxSec = Math.max(liveRegulationSec, ...events.map(e => e.timeSec || 0), 1);
+
+      // 白レーン
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("WHITE", padX + 12, botY + 18);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+      ctx.fillRect(laneX, botY + 10, laneW, 16);
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.6)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(laneX, botY + 10, laneW, 16);
+
+      // 青/赤レーン
+      ctx.fillStyle = isDom ? "#fda4af" : "#93c5fd";
+      ctx.font = "bold 11px sans-serif";
+      ctx.fillText(oppTheme.engLabel, padX + 12, botY + 40);
+      ctx.fillStyle = isDom ? "rgba(76, 5, 25, 0.6)" : "rgba(23, 37, 84, 0.6)";
+      ctx.fillRect(laneX, botY + 32, laneW, 16);
+      ctx.strokeStyle = isDom ? "rgba(244, 63, 94, 0.6)" : "rgba(59, 130, 246, 0.6)";
+      ctx.strokeRect(laneX, botY + 32, laneW, 16);
+
+      // タイムラインマーカー描画（スコアは【I】【W】【Y】【S】文字付きで描画）
+      events.forEach(ev => {
+        const pct = Math.min(1, Math.max(0, (ev.timeSec || 0) / maxSec));
+        const mx = laneX + pct * laneW;
+        const my = ev.actor === "white" ? (botY + 18) : (botY + 40);
+
+        let badgeChar = "";
+        let bgColor = "#3b82f6";
+        let fgColor = "#ffffff";
+        if (ev.result === "IPPON") { badgeChar = "I"; bgColor = "#fbbf24"; fgColor = "#020617"; }
+        else if (ev.result === "WAZA-ARI") { badgeChar = "W"; bgColor = "#f59e0b"; fgColor = "#020617"; }
+        else if (ev.result === "YUKO") { badgeChar = "Y"; bgColor = "#10b981"; fgColor = "#ffffff"; }
+        else if (ev.result === "SHIDO") { badgeChar = "S"; bgColor = "#fde047"; fgColor = "#020617"; }
+
+        if (badgeChar) {
+          ctx.fillStyle = bgColor;
+          ctx.fillRect(mx - 7, my - 7, 14, 14);
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(mx - 7, my - 7, 14, 14);
+          ctx.fillStyle = fgColor;
+          ctx.font = "bold 10px monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(badgeChar, mx, my + 0.5);
+        } else {
+          ctx.beginPath();
+          let color = "#3b82f6";
+          let radius = 4.5;
+          if (ev.result === "TOKETA") color = "#06b6d4";
+          else if (ev.attackType === "SMALL") { color = "#ffffff"; radius = 3.5; }
+          else if (ev.attackType === "NEWAZA") color = "#a855f7";
+          else if (ev.attackType === "BAD") color = "#0f172a";
+          ctx.arc(mx, my, radius, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
       });
 
       // 現在時間カーソル
-      const curPct = Math.max(0, Math.min(1, liveElapsedSec / maxTime));
+      const curPct = Math.min(1, Math.max(0, liveElapsedSec / maxSec));
+      const cx = laneX + curPct * laneW;
       ctx.fillStyle = "#f43f5e";
-      ctx.fillRect(laneX + laneW * curPct - 1, py + 11, 2, 36);
+      ctx.fillRect(cx - 1.5, botY + 9, 3, 40);
 
-      // 攻勢比率バー
-      const wTotal = stats.white.small + stats.white.big;
-      const bTotal = stats.blue.small + stats.blue.big;
-      const sum = wTotal + bTotal;
-      const wPct = sum > 0 ? Math.round((wTotal / sum) * 100) : 50;
-      const bPct = 100 - wPct;
+      // マーカー凡例（動画内でもどのマーカーがどのスコアか明示）
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("凡例: 【I】一本(黄金)  【W】技あり(橙)  【Y】有効(緑)  【S】指導(黄)  ●ビッグ(青)  ●寝技(紫)  ○スモール(白)", w / 2, botY + 61);
 
-      ctx.font = "bold 13px Inter, sans-serif";
+      // 攻勢比率テキスト＆バランスバー
       ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 12px sans-serif";
       ctx.textAlign = "left";
-      ctx.fillText(`白 攻勢比率: ${wPct}% (${wTotal}回)`, 28, py + 66);
-      ctx.fillStyle = competitionMode === "domestic" ? "#fda4af" : "#93c5fd";
-      ctx.textAlign = "right";
-      ctx.fillText(`${theme.shortLabel} 攻勢比率: ${bPct}% (${bTotal}回)`, w - 28, py + 66);
+      ctx.fillText(`白 攻勢比率: ${wPct}% (${wEff}回)`, padX + 14, botY + 76);
 
-      const barW = w - 56;
-      ctx.fillStyle = competitionMode === "domestic" ? "#e11d48" : "#2563eb";
-      ctx.fillRect(28, py + 72, barW, 8);
-      ctx.fillStyle = "#f1f5f9";
-      ctx.fillRect(28, py + 72, (barW * wPct) / 100, 8);
+      ctx.fillStyle = isDom ? "#fda4af" : "#93c5fd";
+      ctx.textAlign = "right";
+      ctx.fillText(`${oppTheme.shortLabel} 攻勢比率: ${bPct}% (${bEff}回)`, w - padX - 14, botY + 76);
+
+      const barX = padX + 14;
+      const barW = w - padX * 2 - 28;
+      const barY = botY + 84;
+      ctx.fillStyle = isDom ? "#e11d48" : "#2563eb";
+      ctx.fillRect(barX, barY, barW, 8);
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(barX, barY, (barW * wPct) / 100, 8);
     }
 
     async function startLiveRecording() {
       const videoEl = document.getElementById("liveCameraPreview");
       const simCanvas = document.getElementById("simulatedCameraCanvas");
       const sourceEl = isSimCamActive ? simCanvas : videoEl;
-      if (!sourceEl && !liveCameraStream) return;
 
-      // 合成キャンバス準備（映像＋HUDオーバーレイ）
-      if (!liveCompositeCanvas) liveCompositeCanvas = document.createElement("canvas");
-      liveCompositeCanvas.width = 1280;
-      liveCompositeCanvas.height = 720;
-      const ctx = liveCompositeCanvas.getContext("2d");
+      if (!sourceEl) {
+        showToast("録画するカメラまたは映像が起動していません", "warn");
+        return;
+      }
 
-      const drawLoop = () => {
-        drawCompositeHudFrame(ctx, liveCompositeCanvas.width, liveCompositeCanvas.height, sourceEl);
-        liveCompositeAnimId = requestAnimationFrame(drawLoop);
-      };
-      drawLoop();
+      // 映像＋スコア＆タイムラインHUD合成用Canvas作成
+      liveCompositeCanvas = document.createElement("canvas");
+      const vw = sourceEl.videoWidth || sourceEl.width || 1280;
+      const vh = sourceEl.videoHeight || sourceEl.height || 720;
+      liveCompositeCanvas.width = vw > 0 ? Math.min(1280, vw) : 1280;
+      liveCompositeCanvas.height = vh > 0 ? Math.round((liveCompositeCanvas.width / vw) * vh) : 720;
+      const compCtx = liveCompositeCanvas.getContext("2d");
 
-      const streamToRecord = liveCompositeCanvas.captureStream(30);
+      let compositeRunning = true;
+      function loopComposite() {
+        if (!compositeRunning || !liveCompositeCanvas) return;
+        drawCompositeHudFrame(compCtx, liveCompositeCanvas.width, liveCompositeCanvas.height, sourceEl);
+        liveCompositeAnimId = requestAnimationFrame(loopComposite);
+      }
+      loopComposite();
 
-      // 音声保存ONの場合、マイク音声トラックを合成ストリームに追加
-      if (liveRecordAudioEnabled && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      // Canvas映像ストリーム取得（30fps）
+      const compositeStream = liveCompositeCanvas.captureStream(30);
+
+      // 音声保存ON時はマイク音声を取得してトラック合成
+      if (liveRecordAudioEnabled) {
         try {
-          liveAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          liveAudioStream.getAudioTracks().forEach(t => streamToRecord.addTrack(t));
+          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            liveAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            liveAudioStream.getAudioTracks().forEach(track => compositeStream.addTrack(track));
+          }
         } catch (err) {
-          showToast("マイク音声を取得できなかったため映像のみで録画します", "warn");
+          showToast("マイク音声を取得できなかったため、映像のみ録画します", "warn");
         }
       }
 
       liveRecordedChunks = [];
-      const bestMime = selectBestRecorderMimeType();
-      liveRecordedMimeType = bestMime || "video/mp4";
+      let mime = "video/mp4";
+      if (!window.MediaRecorder) { showToast("この環境では録画が非対応です", "warn"); return; }
+      if (!MediaRecorder.isTypeSupported(mime)) mime = "video/webm;codecs=vp8";
+      if (!MediaRecorder.isTypeSupported(mime)) mime = "video/webm";
+      liveRecordedMimeType = mime;
+
       try {
-        liveMediaRecorder = bestMime
-          ? new MediaRecorder(streamToRecord, { mimeType: bestMime })
-          : new MediaRecorder(streamToRecord);
+        liveMediaRecorder = new MediaRecorder(compositeStream, { mimeType: mime });
       } catch (e) {
-        if (liveCompositeAnimId) { cancelAnimationFrame(liveCompositeAnimId); liveCompositeAnimId = null; }
-        showToast("このブラウザでは録画機能がサポートされていません", "warn");
-        return;
+        liveMediaRecorder = new MediaRecorder(compositeStream);
       }
 
       liveMediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) liveRecordedChunks.push(e.data); };
       liveMediaRecorder.onstop = () => {
+        compositeRunning = false;
         if (liveCompositeAnimId) { cancelAnimationFrame(liveCompositeAnimId); liveCompositeAnimId = null; }
         if (liveAudioStream) { liveAudioStream.getTracks().forEach(t => t.stop()); liveAudioStream = null; }
-        liveRecordedBlob = new Blob(liveRecordedChunks, { type: liveRecordedMimeType });
-        if (liveRecordedBlobUrl) URL.revokeObjectURL(liveRecordedBlobUrl);
+
+        liveRecordedBlob = new Blob(liveRecordedChunks, { type: liveRecordedMimeType || "video/mp4" });
         liveRecordedBlobUrl = URL.createObjectURL(liveRecordedBlob);
         document.getElementById("btnDownloadLiveRec").classList.remove("hidden");
         document.getElementById("btnSendRecToTagger").classList.remove("hidden");
-        showToast("録画完了！自動でカメラロールへ保存します", "success");
-        // 録画停止時に自動でカメラロールへ保存／ダウンロード
-        saveRecordedVideoToCameraRoll();
+
+        // 【追加】録画停止時に試合記録を「試合DB・スカウティング」へ自動保存
+        saveCurrentMatchDataExplicit();
+        showToast("⏹ 録画を停止し、試合記録を試合DB・スカウティングに自動保存しました", "success");
       };
 
       liveMediaRecorder.start(250);
@@ -3739,10 +3879,12 @@
       document.getElementById("btnStartLiveRec").classList.add("hidden");
       document.getElementById("btnStopLiveRec").classList.remove("hidden");
       document.getElementById("liveRecDurationText").classList.remove("hidden");
+
       liveRecTimerInterval = setInterval(() => {
-        const elapsed = Math.floor((Date.now() - liveRecStartTimeMs) / 1000);
-        document.getElementById("liveRecDurationText").textContent = "REC " + formatTimeSec(elapsed);
+        const sec = Math.floor((Date.now() - liveRecStartTimeMs) / 1000);
+        document.getElementById("liveRecDurationText").textContent = "REC " + formatTimeSec(sec);
       }, 500);
+      showToast(`⏺ スコア・タイムライン付き録画を開始しました（音声:${liveRecordAudioEnabled ? "ON" : "OFF"}）`, "info");
     }
 
     function stopLiveRecording() {
@@ -3754,157 +3896,201 @@
     }
 
     async function saveRecordedVideoToCameraRoll() {
-      if (!liveRecordedBlob) {
-        showToast("保存する録画データがありません", "warn");
-        return;
-      }
-      const ext = liveRecordedMimeType.includes("webm") ? "webm" : "mp4";
-      const fileName = `judo_match_${Date.now()}.${ext}`;
-      const videoFile = new File([liveRecordedBlob], fileName, { type: liveRecordedBlob.type || "video/mp4" });
+      if (!liveRecordedBlob) { showToast("保存する録画データがありません", "warn"); return; }
+      const ext = liveRecordedMimeType.includes("mp4") ? "mp4" : "webm";
+      const fileName = `judo_match_${new Date().toISOString().slice(0, 10)}_${Date.now()}.${ext}`;
+      const mimeType = liveRecordedMimeType.includes("mp4") ? "video/mp4" : "video/webm";
 
-      if (navigator.canShare && navigator.canShare({ files: [videoFile] })) {
-        try {
+      try {
+        const file = new File([liveRecordedBlob], fileName, { type: mimeType });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
-            files: [videoFile],
+            files: [file],
             title: "柔道試合録画",
-            text: "「ビデオを保存」を選ぶとカメラロール(写真)に保存されます"
+            text: "「ビデオを保存」を選ぶとカメラロール（写真アプリ）に保存されます"
           });
-          showToast("📲 共有シートで「ビデオを保存」を選ぶとカメラロールに保存されます", "success");
+          showToast("📲 共有メニューから「ビデオを保存」を選択してください", "success");
           return;
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
         }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
       }
 
       const a = document.createElement("a");
       a.href = liveRecordedBlobUrl || URL.createObjectURL(liveRecordedBlob);
       a.download = fileName;
-      document.body.appendChild(a);
       a.click();
-      document.body.removeChild(a);
-      showToast("📥 動画をダウンロード保存しました", "info");
+      showToast("💾 動画ファイルをダウンロードしました", "success");
     }
 
     function sendRecordedVideoToTagger() {
       if (!liveRecordedBlobUrl) return;
       clearYoutubeEmbed();
       switchMainTab("video");
-      const video = document.getElementById("matchVideoPlayer");
-      const empty = document.getElementById("videoEmptyPlaceholder");
-      if (video) {
-        video.classList.remove("hidden");
-        video.srcObject = null;
-        video.src = liveRecordedBlobUrl;
-        video.play().catch(() => {});
-      }
-      if (empty) empty.classList.add("hidden");
-      showToast("🎬 録画映像をタギング分析プレイヤーへ転送しました", "success");
+      const player = document.getElementById("matchVideoPlayer");
+      player.src = liveRecordedBlobUrl;
+      player.muted = true;
+      player.play().catch(() => {});
+      document.getElementById("videoEmptyPlaceholder").classList.add("hidden");
+      document.getElementById("videoFileNameBadge").textContent = "ライブHUD録画クリップ";
+      showToast("🎬 録画クリップを映像タギング画面へ転送しました", "success");
     }
 
-    function extractYoutubeVideoId(input) {
-      if (!input) return null;
-      const trimmed = input.trim();
-      const iframeSrcMatch = trimmed.match(/src=["']([^"']+)["']/i);
-      const targetStr = iframeSrcMatch ? iframeSrcMatch[1] : trimmed;
+    // -------------------------------------------------------------------------
+    // YouTube HTMLコード / URL 埋め込み機能
+    // -------------------------------------------------------------------------
+    function extractYoutubeVideoId(inputStr) {
+      if (!inputStr) return null;
+      const trimmed = inputStr.trim();
+
+      const srcMatch = trimmed.match(/src=["']([^"']+)["']/i);
+      const urlCandidate = srcMatch ? srcMatch[1] : trimmed;
+
       const patterns = [
         /(?:youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/i,
         /(?:youtube-nocookie\.com\/embed\/)([a-zA-Z0-9_-]{11})/i,
         /(?:youtu\.be\/)([a-zA-Z0-9_-]{11})/i,
+        /(?:youtube\.com\/watch\?[^"']*v=)([a-zA-Z0-9_-]{11})/i,
         /(?:youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/i,
-        /(?:youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/i,
-        /[?&]v=([a-zA-Z0-9_-]{11})/i
+        /(?:youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/i
       ];
-      for (const p of patterns) {
-        const match = targetStr.match(p);
-        if (match && match[1]) return match[1];
+
+      for (const re of patterns) {
+        const m = urlCandidate.match(re);
+        if (m && m[1]) return m[1];
       }
+
       if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
       return null;
     }
 
-    function loadYouTubeIframeAPI() {
-      if (youtubeApiScriptLoaded || (window.YT && window.YT.Player)) return;
-      youtubeApiScriptLoaded = true;
-      const tag = document.createElement("script");
-      tag.src = "https://www.youtube.com/iframe_api";
-      document.head.appendChild(tag);
+    function loadYoutubeIframeApi(callback) {
+      if (window.YT && window.YT.Player) {
+        callback();
+        return;
+      }
+      if (!youtubeApiScriptLoaded) {
+        youtubeApiScriptLoaded = true;
+        const tag = document.createElement("script");
+        tag.src = "https://www.youtube.com/iframe_api";
+        document.head.appendChild(tag);
+      }
+      const prevReady = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () {
+        if (typeof prevReady === "function") prevReady();
+        callback();
+      };
     }
 
     function embedYoutubeFromInput() {
       const inputEl = document.getElementById("youtubeEmbedInput");
       if (!inputEl) return;
       const rawVal = inputEl.value.trim();
-      if (!rawVal) { showToast("YouTubeのURLまたは埋め込みHTMLコードを入力してください", "warn"); return; }
+      if (!rawVal) {
+        showToast("YouTubeのURLまたは埋め込みHTMLコードを入力してください", "warn");
+        return;
+      }
 
       const videoId = extractYoutubeVideoId(rawVal);
-      if (!videoId) { showToast("YouTubeの動画IDを抽出できませんでした。", "error"); return; }
+      if (!videoId) {
+        showToast("有効なYouTube URLまたは<iframe>埋め込みコードが認識できませんでした", "error");
+        return;
+      }
 
       stopDesktopScreenEmbed();
-      const videoEl = document.getElementById("matchVideoPlayer");
-      const movCanvas = document.getElementById("movFallbackCanvas");
-      const emptyEl = document.getElementById("videoEmptyPlaceholder");
-      const ytContainer = document.getElementById("youtubeEmbedContainer");
-      const badge = document.getElementById("videoFileNameBadge");
-      const btnClear = document.getElementById("btnStopYoutubeEmbed");
+      const player = document.getElementById("matchVideoPlayer");
+      if (player) {
+        player.pause();
+        player.srcObject = null;
+        player.removeAttribute("src");
+        player.classList.add("hidden");
+      }
+      document.getElementById("movFallbackCanvas")?.classList.add("hidden");
+      document.getElementById("videoEmptyPlaceholder")?.classList.add("hidden");
 
-      if (videoEl) { videoEl.pause(); videoEl.srcObject = null; videoEl.removeAttribute("src"); videoEl.classList.add("hidden"); }
-      if (movCanvas) movCanvas.classList.add("hidden");
-      if (emptyEl) emptyEl.classList.add("hidden");
-      if (ytContainer) ytContainer.classList.remove("hidden");
-      if (btnClear) btnClear.classList.remove("hidden");
-      if (badge) badge.textContent = `YouTube埋め込み (${videoId})`;
+      const ytContainer = document.getElementById("youtubeEmbedContainer");
+      if (!ytContainer) return;
+      ytContainer.classList.remove("hidden");
+      ytContainer.innerHTML = `<div id="ytPlayerMountTarget" class="w-full h-full"></div>`;
 
       youtubeEmbedActive = true;
-      const currentOrigin = (window.location.origin && window.location.origin.startsWith("http")) ? `&origin=${encodeURIComponent(window.location.origin)}` : "";
-      ytContainer.innerHTML = `<iframe id="youtubeIframePlayer" src="https://www.youtube.com/embed/${videoId}?enablejsapi=1&rel=0&playsinline=1${currentOrigin}" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+      document.getElementById("btnStopYoutubeEmbed")?.classList.remove("hidden");
+      document.getElementById("videoFileNameBadge").textContent = `▶ YouTube埋め込み (${videoId})`;
 
-      loadYouTubeIframeAPI();
-      const initYtApi = () => {
-        if (window.YT && window.YT.Player) {
-          try {
-            youtubePlayerInstance = new window.YT.Player("youtubeIframePlayer", {
-              events: {
-                onReady: () => {
-                  const dur = youtubePlayerInstance.getDuration ? youtubePlayerInstance.getDuration() : 240;
-                  if (dur > 0) {
-                    const slider = document.getElementById("videoSeekSlider");
-                    if (slider) slider.max = Math.ceil(dur);
-                    document.getElementById("videoDurationText").textContent = formatTimeSec(dur);
-                  }
-                  if (youtubeTimeSyncInterval) clearInterval(youtubeTimeSyncInterval);
-                  youtubeTimeSyncInterval = setInterval(() => {
-                    if (youtubeEmbedActive && youtubePlayerInstance && youtubePlayerInstance.getCurrentTime) {
-                      const t = youtubePlayerInstance.getCurrentTime() || 0;
-                      document.getElementById("videoCurrentTimeText").textContent = formatTimeSec(t);
-                      const slider = document.getElementById("videoSeekSlider");
-                      if (slider) slider.value = t;
-                    }
-                  }, 300);
+      const origin = window.location.origin && window.location.origin !== "null" ? window.location.origin : "";
+      const iframeFallbackSrc = `https://www.youtube.com/embed/${videoId}?rel=0&playsinline=1&enablejsapi=1${origin ? `&origin=${encodeURIComponent(origin)}` : ""}`;
+
+      if (youtubeTimeSyncInterval) {
+        clearInterval(youtubeTimeSyncInterval);
+        youtubeTimeSyncInterval = null;
+      }
+
+      const targetDiv = document.getElementById("ytPlayerMountTarget");
+      if (targetDiv) {
+        targetDiv.outerHTML = `<iframe id="ytActiveIframe" src="${iframeFallbackSrc}" title="YouTube video player" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+      }
+
+      try {
+        loadYoutubeIframeApi(() => {
+          if (!youtubeEmbedActive) return;
+          const activeIframe = document.getElementById("ytActiveIframe");
+          if (!activeIframe) return;
+          youtubePlayerInstance = new YT.Player(activeIframe, {
+            events: {
+              onReady: (ev) => {
+                const dur = ev.target.getDuration ? ev.target.getDuration() : 0;
+                if (dur > 0) {
+                  document.getElementById("videoSeekSlider").max = dur;
+                  document.getElementById("videoDurationText").textContent = formatTimeSec(dur);
                 }
+                if (youtubeTimeSyncInterval) clearInterval(youtubeTimeSyncInterval);
+                youtubeTimeSyncInterval = setInterval(() => {
+                  if (!youtubeEmbedActive || !youtubePlayerInstance || typeof youtubePlayerInstance.getCurrentTime !== "function") return;
+                  try {
+                    const ct = youtubePlayerInstance.getCurrentTime() || 0;
+                    const dd = youtubePlayerInstance.getDuration ? (youtubePlayerInstance.getDuration() || 0) : 0;
+                    document.getElementById("videoCurrentTimeText").textContent = formatTimeSec(ct);
+                    const slider = document.getElementById("videoSeekSlider");
+                    if (slider && dd > 0) {
+                      slider.max = dd;
+                      slider.value = ct;
+                      document.getElementById("videoDurationText").textContent = formatTimeSec(dd);
+                    }
+                  } catch (e) {}
+                }, 250);
               }
-            });
-          } catch (e) {}
-        }
-      };
-      if (window.YT && window.YT.Player) initYtApi();
-      else setTimeout(initYtApi, 1200);
-      showToast("▶ YouTube動画をプレイヤーに埋め込みました", "success");
+            }
+          });
+        });
+      } catch (e) {}
+
+      showToast("▶ YouTube映像を埋め込みました", "success");
     }
 
     function clearYoutubeEmbed() {
       youtubeEmbedActive = false;
-      if (youtubeTimeSyncInterval) { clearInterval(youtubeTimeSyncInterval); youtubeTimeSyncInterval = null; }
+      if (youtubeTimeSyncInterval) {
+        clearInterval(youtubeTimeSyncInterval);
+        youtubeTimeSyncInterval = null;
+      }
+      if (youtubePlayerInstance && typeof youtubePlayerInstance.destroy === "function") {
+        try { youtubePlayerInstance.destroy(); } catch (e) {}
+      }
       youtubePlayerInstance = null;
+
       const ytContainer = document.getElementById("youtubeEmbedContainer");
-      const videoEl = document.getElementById("matchVideoPlayer");
-      const emptyEl = document.getElementById("videoEmptyPlaceholder");
-      const btnClear = document.getElementById("btnStopYoutubeEmbed");
-      const badge = document.getElementById("videoFileNameBadge");
-      if (ytContainer) { ytContainer.innerHTML = ""; ytContainer.classList.add("hidden"); }
-      if (videoEl) videoEl.classList.remove("hidden");
-      if (emptyEl) emptyEl.classList.remove("hidden");
-      if (btnClear) btnClear.classList.add("hidden");
-      if (badge) badge.textContent = "動画未選択（タイマーモード動作中）";
+      if (ytContainer) {
+        ytContainer.innerHTML = "";
+        ytContainer.classList.add("hidden");
+      }
+      document.getElementById("btnStopYoutubeEmbed")?.classList.add("hidden");
+
+      const player = document.getElementById("matchVideoPlayer");
+      if (player) player.classList.remove("hidden");
+      if (!player || (!player.src && !player.srcObject)) {
+        document.getElementById("videoEmptyPlaceholder")?.classList.remove("hidden");
+        document.getElementById("videoFileNameBadge").textContent = "動画未選択（タイマーモード動作中）";
+      }
     }
 
     function loadLocalVideo(event) {
@@ -3913,155 +4099,175 @@
       clearYoutubeEmbed();
       if (currentVideoObjectUrl) URL.revokeObjectURL(currentVideoObjectUrl);
       currentVideoObjectUrl = URL.createObjectURL(file);
-      const video = document.getElementById("matchVideoPlayer");
-      const empty = document.getElementById("videoEmptyPlaceholder");
-      const badge = document.getElementById("videoFileNameBadge");
-      if (video) {
-        video.classList.remove("hidden");
-        video.srcObject = null;
-        video.src = currentVideoObjectUrl;
-        video.onloadedmetadata = () => {
-          const slider = document.getElementById("videoSeekSlider");
-          if (slider) slider.max = Math.ceil(video.duration || 240);
-          document.getElementById("videoDurationText").textContent = formatTimeSec(video.duration || 240);
-        };
-        video.ontimeupdate = () => {
-          document.getElementById("videoCurrentTimeText").textContent = formatTimeSec(video.currentTime);
-          const slider = document.getElementById("videoSeekSlider");
-          if (slider) slider.value = video.currentTime;
-        };
-      }
-      if (empty) empty.classList.add("hidden");
-      if (badge) badge.textContent = file.name;
+      const player = document.getElementById("matchVideoPlayer");
+      player.classList.remove("hidden");
+      player.srcObject = null;
+      player.src = currentVideoObjectUrl;
+      player.muted = true;
+      player.play().catch(() => {});
+      document.getElementById("videoEmptyPlaceholder").classList.add("hidden");
+      document.getElementById("videoFileNameBadge").textContent = file.name;
     }
 
     async function startDesktopScreenEmbed() {
-      clearYoutubeEmbed();
       if (isIOSOrIPadOS() || !navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-        const help = document.getElementById("screenEmbedRestrictedHelp");
-        if (help) help.classList.remove("hidden");
-        document.getElementById("videoFileInput").click();
+        document.getElementById("screenEmbedRestrictedHelp").classList.remove("hidden");
         return;
       }
       try {
+        clearYoutubeEmbed();
         const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
         desktopEmbedStream = stream;
         desktopEmbedActive = true;
-        const video = document.getElementById("matchVideoPlayer");
-        const empty = document.getElementById("videoEmptyPlaceholder");
-        if (video) { video.classList.remove("hidden"); video.srcObject = stream; await video.play().catch(() => {}); }
-        if (empty) empty.classList.add("hidden");
-        document.getElementById("btnStartScreenEmbed").classList.add("hidden");
+        const player = document.getElementById("matchVideoPlayer");
+        player.classList.remove("hidden");
+        player.srcObject = stream;
+        player.play().catch(() => {});
+        document.getElementById("videoEmptyPlaceholder").classList.add("hidden");
         document.getElementById("btnStopScreenEmbed").classList.remove("hidden");
         stream.getVideoTracks()[0].onended = () => stopDesktopScreenEmbed();
-      } catch (e) {}
+      } catch (e) {
+        document.getElementById("screenEmbedRestrictedHelp").classList.remove("hidden");
+      }
     }
 
     function stopDesktopScreenEmbed() {
-      if (desktopEmbedStream) { desktopEmbedStream.getTracks().forEach(t => t.stop()); desktopEmbedStream = null; }
       desktopEmbedActive = false;
-      document.getElementById("btnStartScreenEmbed").classList.remove("hidden");
-      document.getElementById("btnStopScreenEmbed").classList.add("hidden");
+      if (desktopEmbedStream) { desktopEmbedStream.getTracks().forEach(t => t.stop()); desktopEmbedStream = null; }
+      const player = document.getElementById("matchVideoPlayer");
+      if (player) player.srcObject = null;
+      document.getElementById("btnStopScreenEmbed")?.classList.add("hidden");
+    }
+
+    function toggleVideoPlayPause() {
+      if (youtubeEmbedActive && youtubePlayerInstance && typeof youtubePlayerInstance.getPlayerState === "function") {
+        try {
+          const state = youtubePlayerInstance.getPlayerState();
+          if (state === 1) youtubePlayerInstance.pauseVideo();
+          else youtubePlayerInstance.playVideo();
+        } catch (e) {}
+        return;
+      }
+      const p = document.getElementById("matchVideoPlayer");
+      if (!p || !p.src) return;
+      if (p.paused) p.play().catch(() => {});
+      else p.pause();
     }
 
     function seekVideoFromSlider(val) {
       const sec = Number(val) || 0;
-      if (youtubeEmbedActive && youtubePlayerInstance && youtubePlayerInstance.seekTo) {
-        youtubePlayerInstance.seekTo(sec, true);
+      if (youtubeEmbedActive && youtubePlayerInstance && typeof youtubePlayerInstance.seekTo === "function") {
+        try { youtubePlayerInstance.seekTo(sec, true); } catch (e) {}
         document.getElementById("videoCurrentTimeText").textContent = formatTimeSec(sec);
         return;
       }
-      const video = document.getElementById("matchVideoPlayer");
-      if (video && video.src) { video.currentTime = sec; document.getElementById("videoCurrentTimeText").textContent = formatTimeSec(sec); }
-    }
-
-    function toggleVideoPlayPause() {
-      if (youtubeEmbedActive && youtubePlayerInstance && youtubePlayerInstance.getPlayerState) {
-        const st = youtubePlayerInstance.getPlayerState();
-        if (st === 1) youtubePlayerInstance.pauseVideo();
-        else youtubePlayerInstance.playVideo();
-        return;
-      }
-      const video = document.getElementById("matchVideoPlayer");
-      if (!video) return;
-      if (video.paused) video.play().catch(() => {});
-      else video.pause();
+      const p = document.getElementById("matchVideoPlayer");
+      if (!p) return;
+      p.currentTime = sec;
+      document.getElementById("videoCurrentTimeText").textContent = formatTimeSec(sec);
     }
 
     function stepVideoFrame(dir) {
-      if (youtubeEmbedActive && youtubePlayerInstance && youtubePlayerInstance.getCurrentTime) {
-        youtubePlayerInstance.seekTo(Math.max(0, (youtubePlayerInstance.getCurrentTime() || 0) + dir * 0.5), true);
+      if (youtubeEmbedActive && youtubePlayerInstance && typeof youtubePlayerInstance.getCurrentTime === "function") {
+        try {
+          youtubePlayerInstance.pauseVideo();
+          const next = Math.max(0, (youtubePlayerInstance.getCurrentTime() || 0) + (dir * 0.2));
+          youtubePlayerInstance.seekTo(next, true);
+          document.getElementById("videoCurrentTimeText").textContent = formatTimeSec(next);
+        } catch (e) {}
         return;
       }
-      const video = document.getElementById("matchVideoPlayer");
-      if (!video) return;
-      video.pause();
-      video.currentTime = Math.max(0, video.currentTime + dir * 0.033);
+      const p = document.getElementById("matchVideoPlayer");
+      if (!p || !p.src) return;
+      p.pause();
+      p.currentTime = Math.max(0, p.currentTime + (dir * 0.04));
     }
 
     function setVideoPlaybackRate(rate) {
-      if (youtubeEmbedActive && youtubePlayerInstance && youtubePlayerInstance.setPlaybackRate) youtubePlayerInstance.setPlaybackRate(rate);
-      const video = document.getElementById("matchVideoPlayer");
-      if (video) video.playbackRate = rate;
-      document.querySelectorAll(".rate-btn").forEach(btn => {
-        if (btn.textContent.trim() === rate + "x") btn.className = "rate-btn px-2 py-1 rounded bg-blue-600 text-white font-mono-num font-bold transition";
-        else btn.className = "rate-btn px-2 py-1 rounded bg-slate-200 dark:bg-slate-800 font-mono-num font-bold hover:bg-blue-600 hover:text-white transition";
-      });
+      if (youtubeEmbedActive && youtubePlayerInstance && typeof youtubePlayerInstance.setPlaybackRate === "function") {
+        try { youtubePlayerInstance.setPlaybackRate(rate); } catch (e) {}
+        return;
+      }
+      const p = document.getElementById("matchVideoPlayer");
+      if (!p) return;
+      p.playbackRate = rate;
     }
 
     // =========================================================================
-    // 9. イベント記録・自動ビッグアタック連動・スコア集計・画面描画
+    // 9. イベント記録（スコア＋ビッグアタック連動・寝技展開連動）
     // =========================================================================
-    function isEventCountedAsBigAttack(ev) {
-      if (!ev) return false;
-      return ev.attackType === "BIG" || ev.isBigAttackCounted === true || ["IPPON", "WAZA-ARI", "YUKO"].includes(ev.result);
-    }
-
     function recordQuickScore(actor, resultType) {
       const m = getCurrentMatch();
       if (!m) return null;
-      const shouldCountBig = ["IPPON", "WAZA-ARI", "YUKO"].includes(resultType);
+
+      let category = "指導";
+      let tech = "指導";
+      let attackType = "NONE";
+      let isBigAttackCounted = false;
+      let memoText = "";
+
+      if (resultType === "IPPON" || resultType === "WAZA-ARI" || resultType === "YUKO") {
+        const resLabel = translateResult(resultType);
+        category = autoBigAttackTechEnabled ? "手技" : "スコア判定";
+        tech = autoBigAttackTechEnabled ? "背負投" : resLabel;
+        attackType = "BIG";
+        isBigAttackCounted = true;
+        memoText = `${resLabel}（ビッグアタック自動カウント）`;
+      }
+
       const ev = {
         id: "ev_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
         createdAt: Date.now(),
         timeSec: liveElapsedSec,
         actor,
         result: resultType,
-        attackType: shouldCountBig ? "BIG" : "NONE",
-        isBigAttackCounted: shouldCountBig,
-        category: resultType === "SHIDO" ? "指導" : "手技",
-        tech: resultType === "SHIDO" ? "指導" : translateResult(resultType),
+        attackType,
+        isBigAttackCounted,
+        category,
+        tech,
         dir: "-",
         grip: "二本持ち（標準）",
-        memo: shouldCountBig ? "ビッグアタック自動カウント" : ""
+        memo: memoText
       };
+
       if (!Array.isArray(m.events)) m.events = [];
       m.events.push(ev);
       m.events.sort((a, b) => a.timeSec - b.timeSec);
 
-      const sideLabel = actor === "white" ? "白" : getOpponentTheme().shortLabel;
-      document.getElementById("lastRecordedPreview").textContent = `直近記録: ${formatTimeSec(liveElapsedSec)} ${sideLabel} ${translateResult(resultType)}${shouldCountBig ? " (+BIG)" : ""}`;
-      triggerHudFlash(`${sideLabel} ${translateResult(resultType)}${shouldCountBig ? " (+BIG)" : ""}`);
+      const oppLabel = getOpponentTheme().shortLabel;
+      const sideLabel = actor === "white" ? "白" : oppLabel;
+      const resLabel = translateResult(resultType);
+      const preview = document.getElementById("lastRecordedPreview");
+      if (preview) preview.textContent = `直近記録: ${formatTimeSec(liveElapsedSec)} ${sideLabel} ${resLabel}${isBigAttackCounted ? " (+ビッグ)" : ""}`;
+      triggerHudFlash(`${sideLabel}: ${resLabel}${isBigAttackCounted ? " (+BIG)" : ""}`);
 
       saveToStorage();
       refreshAllMatchViews(m);
       return ev;
     }
 
-    function recordLiveAttack(actor, attackType) {
+    function recordLiveAttack(actor, level) {
       const m = getCurrentMatch();
       if (!m) return null;
 
-      const labelMap = { SMALL: "スモールアタック", BIG: "ビッグアタック", NEWAZA: "寝技展開", BAD: "バッドアタック" };
-      const shouldCountBig = (attackType === "BIG" || attackType === "NEWAZA");
+      let tech = "スモールアタック";
+      let category = "足技";
+      let effectiveAttackType = level;
+      let isBigAttackCounted = false;
+      let memoText = "";
 
-      let tech = labelMap[attackType] || "スモールアタック";
-      let category = attackType === "NEWAZA" ? "寝技展開" : "手技";
-
-      if (attackType === "BIG" && autoBigAttackTechEnabled) {
-        const pool = ["背負投", "内股", "大外刈", "体落", "小内刈", "袖釣込腰"];
-        tech = pool[Math.floor(Math.random() * pool.length)];
-        category = findTechniqueCategory(tech);
+      if (level === "BIG") {
+        tech = autoBigAttackTechEnabled ? "背負投" : "ビッグアタック";
+        category = "手技";
+      } else if (level === "NEWAZA") {
+        tech = "寝技展開";
+        category = "寝技展開";
+        effectiveAttackType = "NEWAZA";
+        isBigAttackCounted = true;
+        memoText = "寝技展開（ビッグアタック自動カウント）";
+      } else if (level === "BAD") {
+        tech = "バッドアタック";
+        category = "手技";
       }
 
       const ev = {
@@ -4070,28 +4276,29 @@
         timeSec: liveElapsedSec,
         actor,
         result: "ATTACK",
-        attackType: attackType === "NEWAZA" ? "NEWAZA" : attackType,
-        isBigAttackCounted: shouldCountBig,
+        attackType: effectiveAttackType,
+        isBigAttackCounted,
         category,
         tech,
         dir: "右",
-        grip: attackType === "NEWAZA" ? "寝技移行（引き込み/返し）" : "二本持ち（標準）",
-        memo: attackType === "NEWAZA" ? "寝技展開（ビッグアタック自動カウント）" : ""
+        grip: level === "NEWAZA" ? "寝技移行（引き込み/返し）" : "二本持ち（標準）",
+        memo: memoText
       };
 
       if (!Array.isArray(m.events)) m.events = [];
       m.events.push(ev);
       m.events.sort((a, b) => a.timeSec - b.timeSec);
 
-      if (attackType === "BIG" && autoBigAttackTechEnabled) {
+      if ((level === "BIG" || level === "NEWAZA") && autoBigAttackTechEnabled) {
         lastAutoDetectedEventId = ev.id;
         const badge = document.getElementById("lastAutoTechBadge");
         if (badge) badge.textContent = `${ev.tech}（${ev.category}）`;
       }
 
       const sideLabel = actor === "white" ? "白" : getOpponentTheme().shortLabel;
-      document.getElementById("lastRecordedPreview").textContent = `直近記録: ${formatTimeSec(liveElapsedSec)} ${sideLabel} ${ev.tech}${attackType === "NEWAZA" ? " (+BIG)" : ""}`;
-      triggerHudFlash(`${sideLabel} ${ev.tech}${attackType === "NEWAZA" ? " (+BIG)" : ""}`);
+      const preview = document.getElementById("lastRecordedPreview");
+      if (preview) preview.textContent = `直近記録: ${formatTimeSec(liveElapsedSec)} ${sideLabel} ${tech}${isBigAttackCounted ? " (+ビッグ)" : ""}`;
+      triggerHudFlash(`${sideLabel}: ${tech}${isBigAttackCounted ? " (+BIG)" : ""}`);
 
       saveToStorage();
       refreshAllMatchViews(m);
@@ -4101,50 +4308,60 @@
     function recordTagEvent() {
       const m = getCurrentMatch();
       if (!m) return;
+      const player = document.getElementById("matchVideoPlayer");
+      let timeSec = liveElapsedSec;
+      if (youtubeEmbedActive && youtubePlayerInstance && typeof youtubePlayerInstance.getCurrentTime === "function") {
+        try { timeSec = youtubePlayerInstance.getCurrentTime() || liveElapsedSec; } catch (e) {}
+      } else if (player && player.src) {
+        timeSec = player.currentTime || 0;
+      }
+
       const actor = document.getElementById("tagActorSelect").value;
       const result = document.getElementById("tagResultSelect").value;
       const category = document.getElementById("tagCategorySelect").value;
       const tech = document.getElementById("tagTechSelect").value;
       const dir = document.getElementById("tagDirSelect").value;
-      const intensity = document.getElementById("tagAttackIntensitySelect").value;
+      const attackType = document.getElementById("tagAttackIntensitySelect").value;
       const grip = document.getElementById("tagGripSelect").value;
       const memo = document.getElementById("tagMemoInput").value.trim();
 
-      const video = document.getElementById("matchVideoPlayer");
-      let timeSec = liveElapsedSec;
-      if (youtubeEmbedActive && youtubePlayerInstance && youtubePlayerInstance.getCurrentTime) timeSec = Number((youtubePlayerInstance.getCurrentTime() || 0).toFixed(1));
-      else if (video && video.src && video.currentTime > 0) timeSec = Number(video.currentTime.toFixed(1));
+      const isBigAttackCounted = (attackType === "NEWAZA" || result === "IPPON" || result === "WAZA-ARI" || result === "YUKO");
 
-      const shouldCountBig = intensity === "BIG" || intensity === "NEWAZA" || ["IPPON", "WAZA-ARI", "YUKO"].includes(result);
-
-      const ev = {
+      m.events.push({
         id: "ev_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
         createdAt: Date.now(),
         timeSec,
         actor,
         result,
-        attackType: result === "SHIDO" || result === "TOKETA" ? "NONE" : intensity,
-        isBigAttackCounted: shouldCountBig,
+        attackType,
+        isBigAttackCounted,
         category,
         tech,
         dir,
         grip,
         memo
-      };
-
-      if (!Array.isArray(m.events)) m.events = [];
-      m.events.push(ev);
+      });
       m.events.sort((a, b) => a.timeSec - b.timeSec);
       document.getElementById("tagMemoInput").value = "";
-
       saveToStorage();
       refreshAllMatchViews(m);
-      showToast(`タグ記録: ${formatTimeSec(timeSec)} ${tech}`, "success");
+      showToast(`タイムラインに「${tech}」を記録しました`, "success");
+    }
+
+    function updateEventMemoInline(evId, newMemo) {
+      const m = getCurrentMatch();
+      if (!m || !Array.isArray(m.events)) return;
+      const ev = m.events.find(e => e.id === evId);
+      if (ev) {
+        ev.memo = newMemo;
+        saveToStorage();
+        renderMatchDatabaseTable();
+      }
     }
 
     function undoLastEvent() {
       const m = getCurrentMatch();
-      if (!m || !Array.isArray(m.events) || m.events.length === 0) return;
+      if (!m || !m.events || m.events.length === 0) return;
       let latestIdx = 0;
       let latestTs = -1;
       m.events.forEach((ev, idx) => {
@@ -4158,585 +4375,289 @@
       showToast("直前の記録を1件取り消しました", "info");
     }
 
-    function computeMatchStats(m) {
-      const res = {
-        white: { ippon: 0, waza: 0, yuko: 0, shido: 0, small: 0, big: 0, newaza: 0, bad: 0, toketa: 0 },
-        blue: { ippon: 0, waza: 0, yuko: 0, shido: 0, small: 0, big: 0, newaza: 0, bad: 0, toketa: 0 }
-      };
-      if (!m || !Array.isArray(m.events)) return res;
-
-      m.events.forEach(ev => {
-        const side = ev.actor === "blue" ? "blue" : "white";
-        if (ev.result === "IPPON") res[side].ippon += 1;
-        if (ev.result === "WAZA-ARI") res[side].waza += 1;
-        if (ev.result === "YUKO") res[side].yuko += 1;
-        if (ev.result === "SHIDO") res[side].shido += 1;
-        if (ev.result === "TOKETA") res[side].toketa += 1;
-
-        if (ev.attackType === "SMALL") res[side].small += 1;
-        if (ev.attackType === "NEWAZA") res[side].newaza += 1;
-        if (ev.attackType === "BAD") res[side].bad += 1;
-        if (isEventCountedAsBigAttack(ev)) res[side].big += 1;
-      });
-      return res;
-    }
-
-    function updatePlayerField(side, field, val) {
+    // -------------------------------------------------------------------------
+    // 10. UI更新・スコアボード・タイムライン・選手/チーム連動フィルタ
+    // -------------------------------------------------------------------------
+    function updatePlayerField(side, field, value) {
       const m = getCurrentMatch();
       if (!m) return;
       if (!m[side]) m[side] = { name: "", country: "", stance: "右組み" };
-      m[side][field] = val;
+      m[side][field] = value;
       saveToStorage();
       refreshAllMatchViews(m);
     }
 
-    function resetCurrentMatchData(skipConfirm = false) {
-      const m = getCurrentMatch();
-      if (!m) return;
-      if (!skipConfirm && !window.confirm("現在表示中の試合記録（イベント・タイマー・勝敗・総括メモ）をリセットしますか？")) return;
-      m.events = [];
-      m.outcome = "";
-      m.summary = "";
-      m.tendency = "";
-      m.resetAt = new Date().toISOString();
-      stopOsaekomi(false);
-      resetLiveTimer();
-      saveToStorage();
-      refreshAllMatchViews(m);
-      triggerHudFlash("↺ 試合タイマー・スコアをリセットしました");
-      showToast("🔄 試合タイマーとスコアをすべてリセットしました", "info");
-    }
+    function renderAllPlayersInputsSync(m) {
+      const wName = m.white?.name || "";
+      const bName = m.blue?.name || "";
 
-    function renderEventMarkerDots(containerEl, events, maxSec) {
-      if (!containerEl) return;
-      containerEl.querySelectorAll(".timeline-marker").forEach(el => el.remove());
-      (events || []).forEach(ev => {
-        const pct = Math.max(1, Math.min(99, (ev.timeSec / Math.max(1, maxSec)) * 100));
-        const dot = document.createElement("button");
-        dot.type = "button";
-        dot.style.left = pct + "%";
-        dot.style.top = "50%";
-        dot.style.transform = "translate(-50%, -50%)";
-        dot.title = `${formatTimeSec(ev.timeSec)} ${ev.tech} (${translateResult(ev.result)})`;
+      const syncVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && document.activeElement !== el && el.value !== val) el.value = val;
+      };
+      syncVal("headerWhitePlayerInput", wName);
+      syncVal("headerBluePlayerInput", bName);
+      syncVal("liveWhitePlayerInput", wName);
+      syncVal("liveBluePlayerInput", bName);
+      syncVal("videoWhitePlayerName", wName);
+      syncVal("videoWhitePlayerCountry", m.white?.country || "");
+      syncVal("videoWhitePlayerStance", m.white?.stance || "右組み");
+      syncVal("videoBluePlayerName", bName);
+      syncVal("videoBluePlayerCountry", m.blue?.country || "");
+      syncVal("videoBluePlayerStance", m.blue?.stance || "右組み");
 
-        let bg = "bg-white border-2 border-slate-700";
-        let shape = "rounded-full w-3 h-3";
-        if (["IPPON", "WAZA-ARI", "YUKO"].includes(ev.result)) {
-          bg = "bg-amber-400 border border-slate-900";
-          shape = "rounded-xs w-3.5 h-3.5";
-        } else if (ev.result === "SHIDO") {
-          bg = "bg-yellow-300 border border-yellow-600";
-          shape = "rounded-xs w-2.5 h-3.5";
-        } else if (ev.result === "TOKETA") {
-          bg = "bg-cyan-500 border border-white";
-        } else if (ev.attackType === "BIG") {
-          bg = "bg-blue-500 border border-white";
-        } else if (ev.attackType === "NEWAZA") {
-          bg = "bg-purple-500 border border-white";
-        } else if (ev.attackType === "BAD") {
-          bg = "bg-slate-950 border border-slate-400";
-        }
-
-        dot.className = `timeline-marker absolute ${shape} ${bg} shadow cursor-pointer z-10`;
-        dot.onclick = (e) => { e.stopPropagation(); openEditEventModal(ev.id); };
-        containerEl.appendChild(dot);
-      });
-    }
-
-    function updateEventMemoInline(evId, newMemo) {
-      const m = getCurrentMatch();
-      if (!m || !Array.isArray(m.events)) return;
-      const ev = m.events.find(e => e.id === evId);
-      if (!ev) return;
-      ev.memo = newMemo;
-      saveToStorage();
-    }
-
-    function renderEventLogList(m) {
-      const container = document.getElementById("eventLogListContainer");
-      const countEl = document.getElementById("visualTimelineCount");
-      if (countEl) countEl.textContent = (m && Array.isArray(m.events)) ? m.events.length : 0;
-      if (!container) return;
-
-      if (!m || !Array.isArray(m.events) || m.events.length === 0) {
-        container.innerHTML = `<div class="text-xs text-slate-400 text-center py-6">まだ記録されたイベントはありません。</div>`;
-        return;
-      }
-
-      const theme = getOpponentTheme();
-      container.innerHTML = m.events.map(ev => {
-        const isWhite = ev.actor === "white";
-        const badgeCls = isWhite ? "bg-white text-slate-950 border border-slate-400" : `${competitionMode === "domestic" ? "bg-rose-600" : "bg-blue-600"} text-white`;
-        return `
-          <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1.5 text-xs">
-            <div onclick="seekVideoFromSlider(${ev.timeSec})" class="flex items-center justify-between gap-2 cursor-pointer hover:opacity-85">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="font-mono-num font-black text-blue-500 shrink-0">${formatTimeSec(ev.timeSec)}</span>
-                <span class="px-1.5 py-0.2 rounded text-[10px] font-black shrink-0 ${badgeCls}">${isWhite ? "白" : theme.shortLabel}</span>
-                <span class="font-extrabold truncate">${escapeHtml(ev.tech)}</span>
-                <span class="text-[10px] font-bold text-amber-500 shrink-0">${translateResult(ev.result)}</span>
-              </div>
-              <button type="button" onclick="event.stopPropagation(); openEditEventModal('${ev.id}')" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-[10px] font-bold shrink-0">編集</button>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <span class="text-[10px] font-bold text-slate-400 shrink-0">📝メモ:</span>
-              <input type="text" value="${escapeHtml(ev.memo || "")}" placeholder="メモを入力..." onclick="event.stopPropagation()" oninput="updateEventMemoInline('${ev.id}', this.value)" class="flex-1 rounded bg-white dark:bg-judo-900 border border-slate-300 dark:border-slate-700 px-2 py-0.5 text-[11px] font-medium focus:outline-none focus:ring-1 focus:ring-blue-500" />
-            </div>
-          </div>
-        `;
-      }).join("");
+      populateAllSavedPlayerSelects(m);
     }
 
     function refreshAllMatchViews(m) {
       if (!m) return;
-      const stats = computeMatchStats(m);
-      const theme = getOpponentTheme();
-      const parsedOutcome = parseMatchOutcome(m);
-
       document.getElementById("headerTournament").textContent = m.tournament || "大会名未設定";
       document.getElementById("headerCategory").textContent = m.category || "階級未設定";
       document.getElementById("headerDate").textContent = m.date || "";
 
-      const wSt = m.white?.stance || "右組み";
-      const bSt = m.blue?.stance || "右組み";
-      const isKenka = (wSt === "右組み" && bSt === "左組み") || (wSt === "左組み" && bSt === "右組み");
-      document.getElementById("kumiRelationBadge").textContent = isKenka ? `ケンカ四つ（${wSt} vs ${bSt}）` : `相四つ（${wSt} vs ${bSt}）`;
-
       document.getElementById("whitePlayerName").textContent = m.white?.name || "白選手";
       document.getElementById("whiteCountry").textContent = m.white?.country || "";
-      document.getElementById("whiteStanceBadge").textContent = wSt;
-
-      document.getElementById("bluePlayerName").textContent = m.blue?.name || `${theme.shortLabel}選手`;
+      document.getElementById("whiteStanceBadge").textContent = m.white?.stance || "右組み";
+      document.getElementById("bluePlayerName").textContent = m.blue?.name || "青選手";
       document.getElementById("blueCountry").textContent = m.blue?.country || "";
-      document.getElementById("blueStanceBadge").textContent = bSt;
+      document.getElementById("blueStanceBadge").textContent = m.blue?.stance || "左組み";
 
-      const wWinBadge = document.getElementById("whiteWinBadge");
-      const bWinBadge = document.getElementById("blueWinBadge");
-      if (wWinBadge && bWinBadge) {
-        if (parsedOutcome && parsedOutcome.winnerSide === "white") {
-          wWinBadge.textContent = `WIN(${parsedOutcome.method})`;
-          wWinBadge.classList.remove("hidden");
-          bWinBadge.classList.add("hidden");
-        } else if (parsedOutcome && parsedOutcome.winnerSide === "blue") {
-          bWinBadge.textContent = `WIN(${parsedOutcome.method})`;
-          bWinBadge.classList.remove("hidden");
-          wWinBadge.classList.add("hidden");
-        } else {
-          wWinBadge.classList.add("hidden");
-          bWinBadge.classList.add("hidden");
-        }
-      }
+      document.getElementById("hudWhiteName").textContent = m.white?.name || "白選手";
+      document.getElementById("hudBlueName").textContent = m.blue?.name || "青選手";
 
       refreshOutcomeDropdownOptions(m);
-
-      const syncInput = (id, val) => {
-        const el = document.getElementById(id);
-        if (el && document.activeElement !== el) el.value = val || "";
-      };
-      syncInput("headerWhitePlayerInput", m.white?.name || "");
-      syncInput("headerBluePlayerInput", m.blue?.name || "");
-      syncInput("liveWhitePlayerInput", m.white?.name || "");
-      syncInput("liveBluePlayerInput", m.blue?.name || "");
-      syncInput("videoWhitePlayerName", m.white?.name || "");
-      syncInput("videoWhitePlayerCountry", m.white?.country || "");
-      syncInput("videoWhitePlayerStance", m.white?.stance || "右組み");
-      syncInput("videoBluePlayerName", m.blue?.name || "");
-      syncInput("videoBluePlayerCountry", m.blue?.country || "");
-      syncInput("videoBluePlayerStance", m.blue?.stance || "右組み");
-
-      // 全プルダウンの選択肢・選択状態を同期
-      populateAllSavedPlayerSelects(m);
-
-      document.getElementById("scoreWhiteIppon").textContent = stats.white.ippon;
-      document.getElementById("scoreWhiteWaza").textContent = stats.white.waza;
-      document.getElementById("scoreWhiteYuko").textContent = stats.white.yuko;
-      document.getElementById("scoreBlueIppon").textContent = stats.blue.ippon;
-      document.getElementById("scoreBlueWaza").textContent = stats.blue.waza;
-      document.getElementById("scoreBlueYuko").textContent = stats.blue.yuko;
-
-      const renderShido = (elId, count) => {
-        const el = document.getElementById(elId);
-        if (!el) return;
-        let html = "";
-        for (let i = 0; i < 3; i++) {
-          if (i < count) html += `<span class="w-2.5 h-3.5 rounded-xs ${i === 2 ? "bg-rose-500" : "bg-yellow-300"} border border-slate-700 inline-block"></span>`;
-          else if (i < 2) html += `<span class="w-2.5 h-3.5 rounded-xs bg-slate-300 dark:bg-slate-700 inline-block"></span>`;
-        }
-        el.innerHTML = html;
-      };
-      renderShido("scoreWhiteShidoCards", stats.white.shido);
-      renderShido("scoreBlueShidoCards", stats.blue.shido);
-
-      document.getElementById("cntWhiteSmall").textContent = stats.white.small;
-      document.getElementById("cntWhiteBig").textContent = stats.white.big;
-      document.getElementById("cntWhiteNewaza").textContent = stats.white.newaza;
-      document.getElementById("cntWhiteBad").textContent = stats.white.bad;
-
-      document.getElementById("cntBlueSmall").textContent = stats.blue.small;
-      document.getElementById("cntBlueBig").textContent = stats.blue.big;
-      document.getElementById("cntBlueNewaza").textContent = stats.blue.newaza;
-      document.getElementById("cntBlueBad").textContent = stats.blue.bad;
-
-      const wTotal = stats.white.small + stats.white.big;
-      const bTotal = stats.blue.small + stats.blue.big;
-      document.getElementById("liveWhiteTotalCount").textContent = `攻撃計 ${wTotal} 回`;
-      document.getElementById("liveBlueTotalCount").textContent = `攻撃計 ${bTotal} 回`;
-
-      const sum = wTotal + bTotal;
-      const wPct = sum > 0 ? Math.round((wTotal / sum) * 100) : 50;
-      const bPct = 100 - wPct;
-      document.getElementById("liveBalanceWhiteBar").style.width = wPct + "%";
-      document.getElementById("liveBalanceWhiteText").textContent = `白 攻勢比率: ${wPct}% (${wTotal}回)`;
-      document.getElementById("liveBalanceBlueText").textContent = `${theme.shortLabel} 攻勢比率: ${bPct}% (${bTotal}回)`;
-
-      const hudWhiteName = document.getElementById("hudWhiteName");
-      const hudBlueName = document.getElementById("hudBlueName");
-      if (hudWhiteName) hudWhiteName.textContent = m.white?.name || "白選手";
-      if (hudBlueName) hudBlueName.textContent = m.blue?.name || `${theme.shortLabel}選手`;
-      const hudWS = document.getElementById("hudWhiteScoreText");
-      const hudBS = document.getElementById("hudBlueScoreText");
-      if (hudWS) hudWS.textContent = `${stats.white.ippon}-${stats.white.waza}-${stats.white.yuko}`;
-      if (hudBS) hudBS.textContent = `${stats.blue.ippon}-${stats.blue.waza}-${stats.blue.yuko}`;
-      const hudWA = document.getElementById("hudWhiteAttackBadge");
-      const hudBA = document.getElementById("hudBlueAttackBadge");
-      if (hudWA) hudWA.textContent = `${wTotal}回`;
-      if (hudBA) hudBA.textContent = `${bTotal}回`;
-      const hudRatio = document.getElementById("hudQuickStatRatio");
-      if (hudRatio) hudRatio.textContent = `攻勢比率 白 ${wPct}% : ${theme.shortLabel} ${bPct}%`;
-
-      // HUD下部 攻勢比率バー＆タイムライン同期
-      const hRWT = document.getElementById("hudRatioWhiteText");
-      const hRBT = document.getElementById("hudRatioBlueText");
-      const hRWB = document.getElementById("hudRatioWhiteBar");
-      const hROB = document.getElementById("hudRatioOppBar");
-      const hTOL = document.getElementById("hudTimelineOppLabel");
-      if (hRWT) hRWT.textContent = `白 攻勢比率: ${wPct}% (${wTotal}回)`;
-      if (hRBT) {
-        hRBT.textContent = `${theme.shortLabel} 攻勢比率: ${bPct}% (${bTotal}回)`;
-        hRBT.className = competitionMode === "domestic" ? "text-rose-300" : "text-blue-300";
-      }
-      if (hRWB) hRWB.style.width = wPct + "%";
-      if (hROB) hROB.className = `w-full h-2 rounded-full ${theme.barBgClass} overflow-hidden flex border border-slate-600`;
-      if (hTOL) {
-        hTOL.textContent = theme.engLabel;
-        hTOL.className = `w-8 text-[9px] font-black ${competitionMode === "domestic" ? "text-rose-300" : "text-blue-300"} shrink-0`;
+      const parsedOutcome = parseMatchOutcome(m);
+      const wWinBadge = document.getElementById("whiteWinBadge");
+      const bWinBadge = document.getElementById("blueWinBadge");
+      if (parsedOutcome && parsedOutcome.winnerSide === "white") {
+        wWinBadge.textContent = `WIN(${parsedOutcome.method})`;
+        wWinBadge.classList.remove("hidden");
+        bWinBadge.classList.add("hidden");
+      } else if (parsedOutcome && parsedOutcome.winnerSide === "blue") {
+        bWinBadge.textContent = `WIN(${parsedOutcome.method})`;
+        bWinBadge.classList.remove("hidden");
+        wWinBadge.classList.add("hidden");
+      } else {
+        wWinBadge.classList.add("hidden");
+        bWinBadge.classList.add("hidden");
       }
 
-      const maxSec = Math.max(liveRegulationSec, liveElapsedSec, ...(m.events || []).map(e => e.timeSec || 0));
-      renderEventMarkerDots(document.getElementById("liveTimelineLaneWhite"), (m.events || []).filter(e => e.actor === "white"), maxSec);
-      renderEventMarkerDots(document.getElementById("liveTimelineLaneBlue"), (m.events || []).filter(e => e.actor === "blue"), maxSec);
-      renderEventMarkerDots(document.getElementById("hudTimelineLaneWhite"), (m.events || []).filter(e => e.actor === "white"), maxSec);
-      renderEventMarkerDots(document.getElementById("hudTimelineLaneBlue"), (m.events || []).filter(e => e.actor === "blue"), maxSec);
-      renderEventMarkerDots(document.getElementById("visualTimelineTrack"), m.events || [], maxSec);
+      const wStance = m.white?.stance || "右組み";
+      const bStance = m.blue?.stance || "左組み";
+      const kumiText = wStance === bStance ? `相四つ（${wStance[0]} vs ${bStance[0]}）` : `ケンカ四つ（${wStance[0]} vs ${bStance[0]}）`;
+      document.getElementById("kumiRelationBadge").textContent = kumiText;
 
+      renderAllPlayersInputsSync(m);
       syncMatchNotesInputs(m);
+      refreshTournamentAndCategoryLists();
+
+      const events = m.events || [];
+      let wIppon = 0, wWaza = 0, wYuko = 0, wShido = 0, wSmall = 0, wBig = 0, wNewaza = 0, wBad = 0;
+      let bIppon = 0, bWaza = 0, bYuko = 0, bShido = 0, bSmall = 0, bBig = 0, bNewaza = 0, bBad = 0;
+
+      events.forEach(ev => {
+        const isScoringBig = (ev.result === "IPPON" || ev.result === "WAZA-ARI" || ev.result === "YUKO" || ev.isBigAttackCounted);
+        if (ev.actor === "white") {
+          if (ev.result === "IPPON") wIppon++;
+          else if (ev.result === "WAZA-ARI") wWaza++;
+          else if (ev.result === "YUKO") wYuko++;
+          else if (ev.result === "SHIDO") wShido++;
+          if (ev.attackType === "SMALL") wSmall++;
+          else if (ev.attackType === "NEWAZA") { wNewaza++; wBig++; }
+          else if (ev.attackType === "BIG" || isScoringBig) wBig++;
+          else if (ev.attackType === "BAD") wBad++;
+        } else {
+          if (ev.result === "IPPON") bIppon++;
+          else if (ev.result === "WAZA-ARI") bWaza++;
+          else if (ev.result === "YUKO") bYuko++;
+          else if (ev.result === "SHIDO") bShido++;
+          if (ev.attackType === "SMALL") bSmall++;
+          else if (ev.attackType === "NEWAZA") { bNewaza++; bBig++; }
+          else if (ev.attackType === "BIG" || isScoringBig) bBig++;
+          else if (ev.attackType === "BAD") bBad++;
+        }
+      });
+
+      document.getElementById("scoreWhiteIppon").textContent = wIppon;
+      document.getElementById("scoreWhiteWaza").textContent = wWaza;
+      document.getElementById("scoreWhiteYuko").textContent = wYuko;
+      document.getElementById("scoreBlueIppon").textContent = bIppon;
+      document.getElementById("scoreBlueWaza").textContent = bWaza;
+      document.getElementById("scoreBlueYuko").textContent = bYuko;
+
+      document.getElementById("hudWhiteScoreText").textContent = `I:${wIppon} W:${wWaza} Y:${wYuko} S:${wShido}`;
+      document.getElementById("hudBlueScoreText").textContent = `I:${bIppon} W:${bWaza} Y:${bYuko} S:${bShido}`;
+
+      const renderShido = (cnt) => {
+        if (cnt >= 3) return `<span class="w-2.5 h-3.5 rounded-xs bg-rose-600 inline-block"></span><span class="w-2.5 h-3.5 rounded-xs bg-rose-600 inline-block"></span><span class="w-2.5 h-3.5 rounded-xs bg-rose-600 inline-block"></span>`;
+        let h = "";
+        for (let i = 0; i < 2; i++) h += `<span class="w-2.5 h-3.5 rounded-xs ${i < cnt ? "bg-yellow-300 border border-yellow-600" : "bg-slate-300 dark:bg-slate-700"} inline-block"></span>`;
+        return h;
+      };
+      document.getElementById("scoreWhiteShidoCards").innerHTML = renderShido(wShido);
+      document.getElementById("scoreBlueShidoCards").innerHTML = renderShido(bShido);
+
+      document.getElementById("cntWhiteSmall").textContent = wSmall;
+      document.getElementById("cntWhiteBig").textContent = wBig;
+      document.getElementById("cntWhiteNewaza").textContent = wNewaza;
+      document.getElementById("cntWhiteBad").textContent = wBad;
+      document.getElementById("cntBlueSmall").textContent = bSmall;
+      document.getElementById("cntBlueBig").textContent = bBig;
+      document.getElementById("cntBlueNewaza").textContent = bNewaza;
+      document.getElementById("cntBlueBad").textContent = bBad;
+
+      const wEff = wSmall + wBig;
+      const bEff = bSmall + bBig;
+      document.getElementById("liveWhiteTotalCount").textContent = `攻撃計 ${wEff} 回`;
+      document.getElementById("liveBlueTotalCount").textContent = `攻撃計 ${bEff} 回`;
+      document.getElementById("hudWhiteAttackBadge").textContent = `${wEff}回`;
+      document.getElementById("hudBlueAttackBadge").textContent = `${bEff}回`;
+
+      const totalEff = wEff + bEff;
+      const wPct = totalEff === 0 ? 50 : Math.round((wEff / totalEff) * 100);
+      const bPct = totalEff === 0 ? 50 : (100 - wPct);
+      const oppLabel = getOpponentTheme().shortLabel;
+
+      document.getElementById("liveBalanceWhiteText").textContent = `白 攻勢比率: ${wPct}% (${wEff}回)`;
+      document.getElementById("liveBalanceBlueText").textContent = `${oppLabel} 攻勢比率: ${bPct}% (${bEff}回)`;
+      document.getElementById("liveBalanceWhiteBar").style.width = `${wPct}%`;
+      document.getElementById("hudQuickStatRatio").textContent = `攻勢比率 白 ${wPct}% : ${oppLabel} ${bPct}%`;
+
+      const hudRatioW = document.getElementById("hudRatioWhiteText");
+      const hudRatioB = document.getElementById("hudRatioBlueText");
+      const hudRatioWBar = document.getElementById("hudRatioWhiteBar");
+      const hudRatioOppBar = document.getElementById("hudRatioOppBar");
+      const hudTlOppLabel = document.getElementById("hudTimelineOppLabel");
+      if (hudRatioW) hudRatioW.textContent = `白 攻勢比率: ${wPct}% (${wEff}回)`;
+      if (hudRatioB) {
+        hudRatioB.textContent = `${oppLabel} 攻勢比率: ${bPct}% (${bEff}回)`;
+        hudRatioB.className = competitionMode === "domestic" ? "text-rose-300" : "text-blue-300";
+      }
+      if (hudRatioWBar) hudRatioWBar.style.width = `${wPct}%`;
+      if (hudRatioOppBar) hudRatioOppBar.className = `w-full h-2 rounded-full ${competitionMode === "domestic" ? "bg-rose-600" : "bg-blue-600"} overflow-hidden flex border border-slate-600`;
+      if (hudTlOppLabel) {
+        hudTlOppLabel.textContent = getOpponentTheme().engLabel;
+        hudTlOppLabel.className = `w-8 text-[9px] font-black ${competitionMode === "domestic" ? "text-rose-300" : "text-blue-300"} shrink-0`;
+      }
+
+      renderTimelineMarkers(m);
       renderEventLogList(m);
       renderMatchDatabaseTable();
+      updateAnalyticsSelectors();
       if (currentActiveTab === "analytics") renderAnalyticsDashboard();
     }
 
-    // =========================================================================
-    // 10. タブ3：選手傾向・戦術分析（チーム絞込・勝敗成績集計・グラフ描画）
-    // =========================================================================
-    let chartTechCategoryInstance = null;
-    let chartTimeDistInstance = null;
+    function renderTimelineMarkers(m) {
+      const events = m.events || [];
+      const maxSec = Math.max(liveRegulationSec, ...events.map(e => e.timeSec || 0), 1);
+      const laneW = document.getElementById("liveTimelineLaneWhite");
+      const laneB = document.getElementById("liveTimelineLaneBlue");
+      const hudLaneW = document.getElementById("hudTimelineLaneWhite");
+      const hudLaneB = document.getElementById("hudTimelineLaneBlue");
+      const track = document.getElementById("visualTimelineTrack");
+      const countSpan = document.getElementById("visualTimelineCount");
+      if (countSpan) countSpan.textContent = events.length;
 
-    function getAnalyticsSourceMatches() {
-      const scope = document.getElementById("analyticsScopeSelect")?.value || "all";
-      if (scope === "current") {
-        const cur = getCurrentMatch();
-        return cur ? [cur] : [];
-      }
-      const saved = getSavedMatchesList();
-      return saved.length > 0 ? saved : matches;
+      const buildMarkerHtml = (ev, size = "normal") => {
+        const pct = Math.min(99, Math.max(1, ((ev.timeSec || 0) / maxSec) * 100));
+        let cls = "bg-blue-500 border border-white rounded-full";
+        let label = "";
+        if (ev.result === "IPPON") { cls = "bg-amber-400 border border-amber-700 text-slate-950 font-black rounded-xs"; label = "I"; }
+        else if (ev.result === "WAZA-ARI") { cls = "bg-amber-500 border border-amber-800 text-slate-950 font-black rounded-xs"; label = "W"; }
+        else if (ev.result === "YUKO") { cls = "bg-emerald-500 border border-white text-white font-black rounded-xs"; label = "Y"; }
+        else if (ev.result === "SHIDO") { cls = "bg-yellow-300 border border-yellow-700 text-slate-950 font-black rounded-xs"; label = "S"; }
+        else if (ev.result === "TOKETA") cls = "bg-cyan-500 border border-white rounded-full";
+        else if (ev.attackType === "SMALL") cls = "bg-white border-2 border-slate-700 rounded-full";
+        else if (ev.attackType === "NEWAZA") cls = "bg-purple-500 border border-white rounded-full";
+        else if (ev.attackType === "BAD") cls = "bg-slate-950 border border-slate-400 rounded-full";
+
+        const dim = size === "mini"
+          ? (label ? "w-3.5 h-3.5 text-[9px]" : "w-2.5 h-2.5 text-[0px]")
+          : (label ? "w-4.5 h-4.5 min-w-[18px] h-[18px] text-[10px]" : "w-3.5 h-3.5 text-[9px]");
+
+        const titleText = `${formatTimeSec(ev.timeSec)} ${ev.tech} (${translateResult(ev.result)})`;
+        return `<button type="button" onclick="openEditEventModal('${ev.id}')" title="${escapeHtml(titleText)}" class="timeline-marker absolute top-1/2 -translate-x-1/2 -translate-y-1/2 ${dim} flex items-center justify-center leading-none ${cls} z-10 cursor-pointer" style="left:${pct}%;">${label}</button>`;
+      };
+
+      const wMarkers = events.filter(e => e.actor === "white").map(e => buildMarkerHtml(e, "normal")).join("");
+      const bMarkers = events.filter(e => e.actor === "blue").map(e => buildMarkerHtml(e, "normal")).join("");
+      if (laneW) laneW.innerHTML = `<div id="liveCursorWhite" class="absolute top-0 bottom-0 w-0.5 bg-rose-500 z-20 pointer-events-none" style="left: ${(liveElapsedSec / maxSec) * 100}%;"></div>` + wMarkers;
+      if (laneB) laneB.innerHTML = `<div id="liveCursorBlue" class="absolute top-0 bottom-0 w-0.5 bg-rose-500 z-20 pointer-events-none" style="left: ${(liveElapsedSec / maxSec) * 100}%;"></div>` + bMarkers;
+
+      const hwMarkers = events.filter(e => e.actor === "white").map(e => buildMarkerHtml(e, "mini")).join("");
+      const hbMarkers = events.filter(e => e.actor === "blue").map(e => buildMarkerHtml(e, "mini")).join("");
+      if (hudLaneW) hudLaneW.innerHTML = `<div id="hudCursorWhite" class="absolute top-0 bottom-0 w-0.5 bg-rose-500 z-20 pointer-events-none" style="left: ${(liveElapsedSec / maxSec) * 100}%;"></div>` + hwMarkers;
+      if (hudLaneB) hudLaneB.innerHTML = `<div id="hudCursorBlue" class="absolute top-0 bottom-0 w-0.5 bg-rose-500 z-20 pointer-events-none" style="left: ${(liveElapsedSec / maxSec) * 100}%;"></div>` + hbMarkers;
+
+      if (track) track.innerHTML = events.map(e => buildMarkerHtml(e, "normal")).join("");
     }
 
-    function populateAnalyticsTeamFilter() {
-      const sel = document.getElementById("analyticsTeamFilterSelect");
-      if (!sel) return;
-      const prevVal = sel.value || "ALL";
-      const sourceMatches = getAnalyticsSourceMatches();
-      const teamSet = new Set();
-
-      sourceMatches.forEach(m => {
-        if (m.white?.country && m.white.country.trim()) teamSet.add(m.white.country.trim());
-        if (m.blue?.country && m.blue.country.trim()) teamSet.add(m.blue.country.trim());
-      });
-
-      const teams = Array.from(teamSet).sort((a, b) => a.localeCompare(b, "ja"));
-      sel.innerHTML = `<option value="ALL">すべてのチーム (${teams.length}チーム)</option>` +
-        teams.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
-      if (prevVal === "ALL" || teams.includes(prevVal)) sel.value = prevVal;
-      else sel.value = "ALL";
-    }
-
-    function onAnalyticsTeamFilterChange() {
-      populateAnalyticsPlayerDropdown();
-      renderAnalyticsDashboard();
-    }
-
-    function populateAnalyticsPlayerDropdown() {
-      const sel = document.getElementById("analyticsPlayerSelect");
-      if (!sel) return;
-      const prevVal = sel.value || "ALL";
-      const teamFilter = document.getElementById("analyticsTeamFilterSelect")?.value || "ALL";
-      const sourceMatches = getAnalyticsSourceMatches();
-      const playerMap = new Map();
-
-      sourceMatches.forEach(m => {
-        const wName = (m.white?.name || "").trim();
-        const wCtry = (m.white?.country || "").trim();
-        const bName = (m.blue?.name || "").trim();
-        const bCtry = (m.blue?.country || "").trim();
-
-        if (wName && (teamFilter === "ALL" || wCtry === teamFilter)) {
-          const cnt = (m.events || []).filter(e => e.actor === "white").length;
-          playerMap.set(wName, (playerMap.get(wName) || 0) + cnt);
-        }
-        if (bName && (teamFilter === "ALL" || bCtry === teamFilter)) {
-          const cnt = (m.events || []).filter(e => e.actor === "blue").length;
-          playerMap.set(bName, (playerMap.get(bName) || 0) + cnt);
-        }
-      });
-
-      const names = Array.from(playerMap.keys());
-      sel.innerHTML = `<option value="ALL">すべての選手（全体集計）</option>` +
-        names.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}（記録${playerMap.get(name)}件）</option>`).join("");
-      if (prevVal === "ALL" || names.includes(prevVal)) sel.value = prevVal;
-      else sel.value = "ALL";
-    }
-
-    function onAnalyticsScopeChange() {
-      populateAnalyticsTeamFilter();
-      populateAnalyticsPlayerDropdown();
-      renderAnalyticsDashboard();
-    }
-    function onAnalyticsPlayerSelectChange() { renderAnalyticsDashboard(); }
-    function clearAnalyticsPlayerFilter() {
-      const sel = document.getElementById("analyticsPlayerSelect");
-      if (sel) sel.value = "ALL";
-      renderAnalyticsDashboard();
-    }
-
-    function getFilteredAnalyticsEvents(selectedPlayer = "ALL", teamFilter = "ALL") {
-      const sourceMatches = getAnalyticsSourceMatches();
-      const events = [];
-      let totalMatchSec = 0;
-      let wins = 0;
-      let losses = 0;
-      const winMethodCount = {};
-
-      sourceMatches.forEach(m => {
-        const wName = (m.white?.name || "").trim();
-        const wCtry = (m.white?.country || "").trim();
-        const bName = (m.blue?.name || "").trim();
-        const bCtry = (m.blue?.country || "").trim();
-
-        const isWhiteMatch = (selectedPlayer === "ALL" || wName === selectedPlayer) && (teamFilter === "ALL" || wCtry === teamFilter);
-        const isBlueMatch = (selectedPlayer === "ALL" || bName === selectedPlayer) && (teamFilter === "ALL" || bCtry === teamFilter);
-        if (!isWhiteMatch && !isBlueMatch) return;
-
-        totalMatchSec += (m.regulationSec || 180);
-
-        const parsed = parseMatchOutcome(m);
-        if (parsed) {
-          if (selectedPlayer !== "ALL") {
-            const won = (parsed.winnerSide === "white" && wName === selectedPlayer) || (parsed.winnerSide === "blue" && bName === selectedPlayer);
-            if (won) {
-              wins += 1;
-              winMethodCount[parsed.method] = (winMethodCount[parsed.method] || 0) + 1;
-            } else {
-              losses += 1;
-            }
-          } else {
-            wins += 1;
-            winMethodCount[parsed.method] = (winMethodCount[parsed.method] || 0) + 1;
-          }
-        }
-
-        (m.events || []).forEach(ev => {
-          const evMatch = (ev.actor === "white" && isWhiteMatch) || (ev.actor === "blue" && isBlueMatch);
-          if (evMatch) events.push({ ...ev, _matchId: m.id, _actorName: ev.actor === "white" ? wName : bName });
-        });
-      });
-
-      return { events, totalMatchSec, wins, losses, winMethodCount };
-    }
-
-    function renderAnalyticsNotesSummary() {
-      const container = document.getElementById("analyticsNotesSummaryContainer");
+    function renderEventLogList(m) {
+      const container = document.getElementById("eventLogListContainer");
       if (!container) return;
-      const selectedPlayer = document.getElementById("analyticsPlayerSelect")?.value || "ALL";
-      const teamFilter = document.getElementById("analyticsTeamFilterSelect")?.value || "ALL";
-      const sourceMatches = getAnalyticsSourceMatches().filter(m => {
-        if (teamFilter !== "ALL" && m.white?.country !== teamFilter && m.blue?.country !== teamFilter) return false;
-        if (selectedPlayer === "ALL") return true;
-        return m.white?.name === selectedPlayer || m.blue?.name === selectedPlayer;
-      });
-      const withNotes = sourceMatches.filter(m => (m.summary && m.summary.trim()) || (m.tendency && m.tendency.trim()));
-      if (withNotes.length === 0) {
-        container.innerHTML = `<div class="col-span-2 text-slate-400 text-center py-4">まだ【試合総括】【選手傾向】のメモが記入された試合はありません。</div>`;
+      const events = m.events || [];
+      if (events.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-400 text-center py-6">まだイベントが記録されていません</div>`;
         return;
       }
-      container.innerHTML = withNotes.map(m => {
-        const outcome = parseMatchOutcome(m);
+      const oppLabel = getOpponentTheme().shortLabel;
+      container.innerHTML = events.map(ev => {
+        const badge = ev.actor === "white"
+          ? `<span class="px-1.5 py-0.5 rounded bg-white text-slate-950 border border-slate-400 text-[10px] font-black">白</span>`
+          : `<span class="px-1.5 py-0.5 rounded ${competitionMode === "domestic" ? "bg-rose-600" : "bg-blue-600"} text-white text-[10px] font-black">${oppLabel}</span>`;
         return `
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
-            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-1">
-              <span class="font-black text-blue-600 dark:text-blue-400">${escapeHtml(m.white?.name)} vs ${escapeHtml(m.blue?.name)}</span>
-              <div class="flex items-center gap-1.5">
-                ${outcome ? `<span class="px-1.5 py-0.2 rounded bg-amber-400 text-slate-950 font-black text-[10px]">${escapeHtml(outcome.shortDisplay)}</span>` : ""}
-                <span class="text-[10px] text-slate-400">${escapeHtml(m.date || "")}</span>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1.5">
+            <div onclick="seekVideoFromSlider(${ev.timeSec})" class="flex items-center justify-between gap-2 cursor-pointer">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-mono-num text-xs font-black text-blue-500">${formatTimeSec(ev.timeSec)}</span>
+                ${badge}
+                <span class="text-xs font-extrabold truncate">${escapeHtml(ev.tech)}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-bold">${translateResult(ev.result)}</span>
               </div>
+              <button type="button" onclick="event.stopPropagation();openEditEventModal('${ev.id}')" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-[10px] font-bold hover:bg-blue-600 hover:text-white shrink-0">編集</button>
             </div>
-            ${m.summary ? `<div><div class="text-[10px] font-black text-slate-500">【試合総括】</div><div class="whitespace-pre-wrap leading-relaxed mt-0.5">${escapeHtml(m.summary)}</div></div>` : ""}
-            ${m.tendency ? `<div><div class="text-[10px] font-black text-indigo-500">【選手傾向】</div><div class="whitespace-pre-wrap leading-relaxed mt-0.5">${escapeHtml(m.tendency)}</div></div>` : ""}
-          </div>
-        `;
+            <input type="text" value="${escapeHtml(ev.memo || "")}" oninput="updateEventMemoInline('${ev.id}', this.value)" onclick="event.stopPropagation()" placeholder="📝 メモを入力..." class="w-full rounded-lg bg-white dark:bg-judo-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-[11px] focus:outline-none focus:ring-1 focus:ring-blue-500">
+          </div>`;
       }).join("");
     }
 
-    function renderAnalyticsDashboard() {
-      populateAnalyticsTeamFilter();
-      populateAnalyticsPlayerDropdown();
-      const teamFilter = document.getElementById("analyticsTeamFilterSelect")?.value || "ALL";
-      const selectedPlayer = document.getElementById("analyticsPlayerSelect")?.value || "ALL";
-      const clearBtn = document.getElementById("btnClearPlayerFilter");
-      const playerTag = document.getElementById("chartTechPlayerTag");
-      if (clearBtn) { if (selectedPlayer === "ALL") clearBtn.classList.add("hidden"); else clearBtn.classList.remove("hidden"); }
-      if (playerTag) playerTag.textContent = selectedPlayer === "ALL" ? (teamFilter === "ALL" ? "全選手" : `${teamFilter}`) : `${selectedPlayer}`;
-
-      const { events, totalMatchSec, wins, losses, winMethodCount } = getFilteredAnalyticsEvents(selectedPlayer, teamFilter);
-      const totalDecided = wins + losses;
-      const winRate = selectedPlayer !== "ALL" && totalDecided > 0 ? ((wins / totalDecided) * 100).toFixed(1) : (wins > 0 ? "100.0" : "0.0");
-      const topWinMethod = Object.entries(winMethodCount).sort((a, b) => b[1] - a[1])[0];
-
-      document.getElementById("kpiWinRecord").textContent = selectedPlayer !== "ALL" ? `${wins}勝 ${losses}敗` : `決着 ${wins}試合`;
-      document.getElementById("kpiWinMethodDetail").textContent = `勝率: ${winRate}% / 決まり手: ${topWinMethod ? `${topWinMethod[0]}(${topWinMethod[1]})` : "-"}`;
-
-      let small = 0, big = 0, newaza = 0, bad = 0, ippon = 0, waza = 0, yuko = 0, shido = 0;
-      const techCount = {};
-      const timeBuckets = { "0-1分": 0, "1-2分": 0, "2-3分": 0, "3-4分": 0, "GS": 0 };
-
-      events.forEach(ev => {
-        if (ev.result === "IPPON") ippon++;
-        if (ev.result === "WAZA-ARI") waza++;
-        if (ev.result === "YUKO") yuko++;
-        if (ev.result === "SHIDO") shido++;
-        if (ev.attackType === "SMALL") small++;
-        if (ev.attackType === "NEWAZA") newaza++;
-        if (ev.attackType === "BAD") bad++;
-        if (isEventCountedAsBigAttack(ev)) big++;
-
-        if (ev.tech && !GENERIC_NON_TECH_LABELS.includes(ev.tech)) techCount[ev.tech] = (techCount[ev.tech] || 0) + 1;
-        if (ev.timeSec < 60) timeBuckets["0-1分"]++;
-        else if (ev.timeSec < 120) timeBuckets["1-2分"]++;
-        else if (ev.timeSec < 180) timeBuckets["2-3分"]++;
-        else if (ev.timeSec < 240) timeBuckets["3-4分"]++;
-        else timeBuckets["GS"]++;
-      });
-
-      const totalAttacks = small + big + bad;
-      document.getElementById("kpiTotalAttacks").textContent = totalAttacks;
-      document.getElementById("kpiAttackBreakdown").textContent = `小:${small} / 大:${big} / 寝技:${newaza} / 悪:${bad}`;
-      const points = ippon + waza + yuko;
-      document.getElementById("kpiScoringRate").textContent = (totalAttacks > 0 ? ((points / totalAttacks) * 100).toFixed(1) : "0.0") + "%";
-      document.getElementById("kpiPointsDetail").textContent = `一本:${ippon} / 技あり:${waza} / 有効:${yuko}`;
-
-      const sortedTechs = Object.entries(techCount).sort((a, b) => b[1] - a[1]);
-      if (sortedTechs.length > 0) {
-        document.getElementById("kpiTopTech").textContent = `${sortedTechs[0][0]} (${sortedTechs[0][1]})`;
-        document.getElementById("kpiTopCategory").textContent = `分類: ${findTechniqueCategory(sortedTechs[0][0])}`;
-      } else {
-        document.getElementById("kpiTopTech").textContent = "-";
-        document.getElementById("kpiTopCategory").textContent = "分類: -";
-      }
-
-      document.getElementById("kpiAttackPace").textContent = totalAttacks > 0 ? `${(totalMatchSec / totalAttacks).toFixed(1)}s` : "-";
-      document.getElementById("kpiShidoCount").textContent = `累積指導: ${shido}`;
-
-      const emptyNotice = document.getElementById("chartTechEmptyNotice");
-      const canvasWrap = document.getElementById("chartTechCanvasWrapper");
-      if (sortedTechs.length === 0) {
-        if (emptyNotice) emptyNotice.classList.remove("hidden");
-        if (canvasWrap) canvasWrap.classList.add("hidden");
-      } else {
-        if (emptyNotice) emptyNotice.classList.add("hidden");
-        if (canvasWrap) canvasWrap.classList.remove("hidden");
-        if (chartTechCategoryInstance) chartTechCategoryInstance.destroy();
-        const ctx1 = document.getElementById("chartTechCategory").getContext("2d");
-        chartTechCategoryInstance = new Chart(ctx1, {
-          type: "bar",
-          data: {
-            labels: sortedTechs.slice(0, 8).map(t => t[0]),
-            datasets: [{ label: "使用回数", data: sortedTechs.slice(0, 8).map(t => t[1]), backgroundColor: "#2563eb", borderRadius: 6 }]
-          },
-          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-        });
-      }
-
-      if (chartTimeDistInstance) chartTimeDistInstance.destroy();
-      const ctx2 = document.getElementById("chartTimeDistribution").getContext("2d");
-      chartTimeDistInstance = new Chart(ctx2, {
-        type: "line",
-        data: {
-          labels: Object.keys(timeBuckets),
-          datasets: [{ label: "アタック数", data: Object.values(timeBuckets), borderColor: "#10b981", backgroundColor: "rgba(16, 185, 129, 0.2)", fill: true, tension: 0.35 }]
-        },
-        options: { responsive: true, maintainAspectRatio: false }
-      });
-
-      renderAnalyticsNotesSummary();
-    }
-
-    // =========================================================================
-    // 11. タブ4：試合データベース＆スカウティング一覧
-    // =========================================================================
     function renderMatchDatabaseTable() {
       const tbody = document.getElementById("matchDatabaseTableBody");
-      const countBadge = document.getElementById("savedMatchesCountBadge");
+      const badge = document.getElementById("savedMatchesCountBadge");
       const list = getSavedMatchesList();
-      if (countBadge) countBadge.textContent = `${list.length} 件`;
+      if (badge) badge.textContent = `${list.length} 件`;
       if (!tbody) return;
-
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">登録済みの試合データはありません。「💾保存」を押すとここに追加されます。</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">登録済みの試合データはありません。「録画停止」または「💾保存」を押すとここに表示されます。</td></tr>`;
         return;
       }
-
       tbody.innerHTML = list.map(m => {
-        const stats = computeMatchStats(m);
-        const outcome = parseMatchOutcome(m);
-        const isCurrent = m.id === currentMatchId;
-        const summaryShort = (m.summary || "").slice(0, 28) + ((m.summary || "").length > 28 ? "…" : "");
-        const tendencyShort = (m.tendency || "").slice(0, 28) + ((m.tendency || "").length > 28 ? "…" : "");
+        const parsed = parseMatchOutcome(m);
+        const outcomeBadge = parsed
+          ? `<span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-black">${escapeHtml(parsed.shortDisplay)}</span>`
+          : `<span class="text-[10px] text-slate-400">勝敗未設定</span>`;
         return `
-          <tr class="hover:bg-slate-100 dark:hover:bg-slate-800/50 transition ${isCurrent ? "bg-blue-500/10" : ""}">
-            <td class="py-2.5 px-3 whitespace-nowrap">
-              <div class="font-bold text-[11px] ${m.isExplicitlySaved ? "text-emerald-500" : "text-slate-400"}">${m.isExplicitlySaved ? "● 保存済" : "下書き"}</div>
-              <div class="text-[11px] text-slate-400">${escapeHtml(m.date || "")}</div>
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+            <td class="py-2.5 px-3">
+              <div class="font-bold text-emerald-500 text-[11px]">${m.isExplicitlySaved ? "✅ 保存済" : "📝 記録中"}</div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(m.date)}</div>
             </td>
             <td class="py-2.5 px-3">
-              <div class="font-extrabold">${escapeHtml(m.tournament || "大会未設定")}</div>
-              <div class="text-[11px] text-slate-400">${escapeHtml(m.category || "")}</div>
-              <div class="text-xs font-black mt-0.5">⬜ ${escapeHtml(m.white?.name)} <span class="text-slate-400">vs</span> ${escapeHtml(m.blue?.name)}</div>
+              <div class="font-black">${escapeHtml(m.tournament)}</div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(m.category)} ｜ ${escapeHtml(m.white?.name)} vs ${escapeHtml(m.blue?.name)}</div>
             </td>
-            <td class="py-2.5 px-3 font-mono-num text-xs">
-              ${outcome ? `<div class="inline-block mb-1 px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-[10px]">🏆 ${escapeHtml(outcome.shortDisplay)}</div>` : ""}
-              <div class="font-bold">白 ${stats.white.ippon}-${stats.white.waza}-${stats.white.yuko} / 青 ${stats.blue.ippon}-${stats.blue.waza}-${stats.blue.yuko}</div>
-              <div class="text-[11px] text-slate-400">記録数: ${(m.events || []).length}件</div>
+            <td class="py-2.5 px-3 space-y-1">
+              <div>${outcomeBadge}</div>
+              <div class="font-mono-num font-bold text-xs">${(m.events || []).length} 件</div>
             </td>
-            <td class="py-2.5 px-3 text-[11px] max-w-[220px]">
-              ${summaryShort ? `<div><span class="font-bold text-slate-400">総括:</span> ${escapeHtml(summaryShort)}</div>` : ""}
-              ${tendencyShort ? `<div><span class="font-bold text-indigo-400">傾向:</span> ${escapeHtml(tendencyShort)}</div>` : ""}
-              ${(!summaryShort && !tendencyShort) ? `<span class="text-slate-400">-</span>` : ""}
+            <td class="py-2.5 px-3 text-[11px] text-slate-400 max-w-xs truncate">
+              ${escapeHtml(m.summary || "-")} / ${escapeHtml(m.tendency || "-")}
             </td>
-            <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
-              <button type="button" onclick="selectMatch('${m.id}')" class="px-2.5 py-1 rounded bg-blue-600 text-white text-[11px] font-bold">開く</button>
-              <button type="button" onclick="deleteMatch('${m.id}')" class="px-2 py-1 rounded bg-rose-600/20 text-rose-500 text-[11px] font-bold hover:bg-rose-600 hover:text-white">削除</button>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap">
+              <button onclick="selectMatch('${m.id}')" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold">開く</button>
+              <button onclick="deleteMatchById('${m.id}')" class="px-2.5 py-1 rounded-lg bg-rose-600/20 text-rose-500 text-xs font-bold ml-1">削除</button>
             </td>
-          </tr>
-        `;
+          </tr>`;
       }).join("");
     }
 
@@ -4746,257 +4667,445 @@
       if (m) {
         liveRegulationSec = m.regulationSec || 180;
         refreshAllMatchViews(m);
-        updateLiveTimerDisplay();
         switchMainTab("live");
-        showToast("試合データを読み込みました", "info");
       }
     }
 
-    function deleteMatch(id) {
+    function deleteMatchById(id) {
       if (!window.confirm("この試合データを削除しますか？")) return;
       matches = matches.filter(m => m.id !== id);
       deletedMatchIds.push(id);
       if (matches.length === 0) matches = createInitialSampleMatches();
-      currentMatchId = matches[0].id;
+      if (!matches.some(m => m.id === currentMatchId)) currentMatchId = matches[0].id;
       saveToStorage();
       refreshAllMatchViews(getCurrentMatch());
-      showToast("試合データを削除しました", "info");
     }
 
     // =========================================================================
-    // 12. 出力機能（Excel / PDF / JSON / CSV）
+    // 11. 分析ダッシュボード（勝敗統計＆選手別技分布グラフ対応）
     // =========================================================================
-    function downloadBlob(blob, filename) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
+    let chartTechInstance = null;
+    let chartTimeInstance = null;
 
-    function buildSingleMatchSheetData(m) {
-      const stats = computeMatchStats(m);
-      const outcome = parseMatchOutcome(m);
-      const rows = [
-        ["【柔道試合戦術＆アタック分析レポート】"],
-        ["大会名", m.tournament || "", "階級", m.category || "", "日付", m.date || ""],
-        ["勝敗結果", outcome ? outcome.fullDisplay : "未選択"],
-        ["白選手", m.white?.name || "", "所属", m.white?.country || "", "組み手", m.white?.stance || ""],
-        ["相手選手", m.blue?.name || "", "所属", m.blue?.country || "", "組み手", m.blue?.stance || ""],
-        [],
-        ["選手", "一本", "技あり", "有効", "指導", "スモール", "ビッグ(連動含)", "寝技展開", "バッド"],
-        [m.white?.name || "白", stats.white.ippon, stats.white.waza, stats.white.yuko, stats.white.shido, stats.white.small, stats.white.big, stats.white.newaza, stats.white.bad],
-        [m.blue?.name || "青", stats.blue.ippon, stats.blue.waza, stats.blue.yuko, stats.blue.shido, stats.blue.small, stats.blue.big, stats.blue.newaza, stats.blue.bad],
-        [],
-        ["【試合総括】", m.summary || ""],
-        ["【選手傾向】", m.tendency || ""],
-        [],
-        ["経過時間", "選手", "結果", "強度", "分類", "技名", "メモ"]
-      ];
-      (m.events || []).forEach(ev => {
-        rows.push([
-          formatTimeSec(ev.timeSec),
-          ev.actor === "white" ? (m.white?.name || "白") : (m.blue?.name || "青"),
-          translateResult(ev.result),
-          ev.attackType || "-",
-          ev.category || "-",
-          ev.tech || "-",
-          ev.memo || ""
-        ]);
+    function collectUniqueTeamsAndPlayers() {
+      const targetMatches = getSavedMatchesList().length > 0 ? getSavedMatchesList() : matches;
+      const teamSet = new Set();
+      const playerMap = new Map();
+
+      targetMatches.forEach(m => {
+        ["white", "blue"].forEach(side => {
+          const p = m[side];
+          if (!p || !p.name) return;
+          const team = (p.country || "未設定").trim();
+          teamSet.add(team);
+          if (!playerMap.has(p.name)) {
+            playerMap.set(p.name, { name: p.name, team, stance: p.stance || "右組み" });
+          }
+        });
       });
-      return rows;
+
+      return { teams: Array.from(teamSet), players: Array.from(playerMap.values()) };
+    }
+
+    function updateAnalyticsSelectors() {
+      const teamSel = document.getElementById("analyticsTeamFilterSelect");
+      const playerSel = document.getElementById("analyticsPlayerSelect");
+      if (!teamSel || !playerSel) return;
+
+      const { teams, players } = collectUniqueTeamsAndPlayers();
+      const prevTeam = teamSel.value || "ALL";
+      const prevPlayer = playerSel.value || "ALL";
+
+      teamSel.innerHTML = `<option value="ALL">すべてのチーム</option>` + teams.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+      if (teams.includes(prevTeam)) teamSel.value = prevTeam;
+
+      const filteredPlayers = (teamSel.value === "ALL") ? players : players.filter(p => p.team === teamSel.value);
+      playerSel.innerHTML = `<option value="ALL">すべての選手（全体集計）</option>` + filteredPlayers.map(p => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)} (${escapeHtml(p.team)})</option>`).join("");
+      if (filteredPlayers.some(p => p.name === prevPlayer)) playerSel.value = prevPlayer;
+      else playerSel.value = "ALL";
+    }
+
+    function onAnalyticsScopeChange() { renderAnalyticsDashboard(); }
+    function onAnalyticsTeamFilterChange() { updateAnalyticsSelectors(); renderAnalyticsDashboard(); }
+    function onAnalyticsPlayerSelectChange() {
+      const val = document.getElementById("analyticsPlayerSelect").value;
+      const clearBtn = document.getElementById("btnClearPlayerFilter");
+      if (clearBtn) {
+        if (val !== "ALL") clearBtn.classList.remove("hidden");
+        else clearBtn.classList.add("hidden");
+      }
+      renderAnalyticsDashboard();
+    }
+    function clearAnalyticsPlayerFilter() {
+      document.getElementById("analyticsPlayerSelect").value = "ALL";
+      document.getElementById("btnClearPlayerFilter").classList.add("hidden");
+      renderAnalyticsDashboard();
+    }
+
+    function getFilteredAnalyticsData() {
+      const scope = document.getElementById("analyticsScopeSelect").value;
+      const selectedTeam = document.getElementById("analyticsTeamFilterSelect").value;
+      const selectedPlayer = document.getElementById("analyticsPlayerSelect").value;
+
+      let targetMatches = scope === "current" ? [getCurrentMatch()].filter(Boolean) : (getSavedMatchesList().length > 0 ? getSavedMatchesList() : matches);
+
+      if (selectedTeam !== "ALL") {
+        targetMatches = targetMatches.filter(m => (m.white?.country || "未設定") === selectedTeam || (m.blue?.country || "未設定") === selectedTeam);
+      }
+      if (selectedPlayer !== "ALL") {
+        targetMatches = targetMatches.filter(m => m.white?.name === selectedPlayer || m.blue?.name === selectedPlayer);
+      }
+
+      const events = [];
+      let wins = 0, losses = 0;
+      const winMethodMap = {};
+
+      targetMatches.forEach(m => {
+        const parsed = parseMatchOutcome(m);
+        if (parsed && selectedPlayer !== "ALL") {
+          if (parsed.winnerName === selectedPlayer) {
+            wins++;
+            winMethodMap[parsed.method] = (winMethodMap[parsed.method] || 0) + 1;
+          } else if (parsed.loserName === selectedPlayer) {
+            losses++;
+          }
+        } else if (parsed && selectedPlayer === "ALL") {
+          winMethodMap[parsed.method] = (winMethodMap[parsed.method] || 0) + 1;
+        }
+
+        (m.events || []).forEach(ev => {
+          const actorObj = ev.actor === "white" ? m.white : m.blue;
+          const actorName = actorObj?.name || "";
+          const actorTeam = (actorObj?.country || "未設定").trim();
+          if (selectedTeam !== "ALL" && actorTeam !== selectedTeam) return;
+          if (selectedPlayer !== "ALL" && actorName !== selectedPlayer) return;
+          events.push({ ...ev, matchTitle: m.tournament, actorName, actorTeam });
+        });
+      });
+
+      return { targetMatches, events, selectedTeam, selectedPlayer, wins, losses, winMethodMap };
+    }
+
+    function renderAnalyticsDashboard() {
+      const { targetMatches, events, selectedPlayer, wins, losses, winMethodMap } = getFilteredAnalyticsData();
+
+      let small = 0, big = 0, newaza = 0, bad = 0, ippon = 0, waza = 0, yuko = 0, shido = 0;
+      const techMap = {};
+      const timeBuckets = [0, 0, 0, 0, 0];
+
+      events.forEach(ev => {
+        const isScoringBig = (ev.result === "IPPON" || ev.result === "WAZA-ARI" || ev.result === "YUKO" || ev.isBigAttackCounted);
+        if (ev.attackType === "SMALL") small++;
+        else if (ev.attackType === "NEWAZA") { newaza++; big++; }
+        else if (ev.attackType === "BIG" || isScoringBig) big++;
+        else if (ev.attackType === "BAD") bad++;
+
+        if (ev.result === "IPPON") ippon++;
+        else if (ev.result === "WAZA-ARI") waza++;
+        else if (ev.result === "YUKO") yuko++;
+        else if (ev.result === "SHIDO") shido++;
+
+        if (ev.tech && !GENERIC_NON_TECH_LABELS.includes(ev.tech) && ev.result !== "SHIDO" && ev.result !== "TOKETA") {
+          techMap[ev.tech] = (techMap[ev.tech] || 0) + 1;
+        }
+        const min = Math.floor((ev.timeSec || 0) / 60);
+        timeBuckets[Math.min(4, min)]++;
+      });
+
+      const totalDecided = wins + losses;
+      if (selectedPlayer !== "ALL") {
+        const rate = totalDecided > 0 ? ((wins / totalDecided) * 100).toFixed(1) : "0.0";
+        document.getElementById("kpiWinRecord").textContent = `${wins}勝 ${losses}敗`;
+        const topMethod = Object.entries(winMethodMap).sort((a, b) => b[1] - a[1])[0];
+        document.getElementById("kpiWinMethodDetail").textContent = `勝率: ${rate}% / 主決まり手: ${topMethod ? topMethod[0] : "-"}`;
+      } else {
+        const totalOutcomes = Object.values(winMethodMap).reduce((a, b) => a + b, 0);
+        document.getElementById("kpiWinRecord").textContent = `決着 ${totalOutcomes} 試合`;
+        const topMethod = Object.entries(winMethodMap).sort((a, b) => b[1] - a[1])[0];
+        document.getElementById("kpiWinMethodDetail").textContent = `最多決まり手: ${topMethod ? `${topMethod[0]} (${topMethod[1]}件)` : "-"}`;
+      }
+
+      const total = small + big;
+      const pts = ippon + waza + yuko;
+      document.getElementById("kpiTotalAttacks").textContent = total;
+      document.getElementById("kpiAttackBreakdown").textContent = `小:${small} / 大:${big} / 寝技:${newaza} / 悪:${bad}`;
+      document.getElementById("kpiScoringRate").textContent = total > 0 ? ((pts / total) * 100).toFixed(1) + "%" : "0.0%";
+      document.getElementById("kpiPointsDetail").textContent = `一本:${ippon} / 技あり:${waza} / 有効:${yuko}`;
+      document.getElementById("kpiShidoCount").textContent = `累積指導: ${shido}`;
+
+      const sortedTech = Object.entries(techMap).sort((a, b) => b[1] - a[1]);
+      if (sortedTech.length > 0) {
+        document.getElementById("kpiTopTech").textContent = `${sortedTech[0][0]} (${sortedTech[0][1]}回)`;
+        document.getElementById("kpiTopCategory").textContent = `分類: ${findTechniqueCategory(sortedTech[0][0])}`;
+      } else {
+        document.getElementById("kpiTopTech").textContent = "-";
+        document.getElementById("kpiTopCategory").textContent = "分類: -";
+      }
+
+      const paceSec = total > 0 ? (targetMatches.reduce((acc, m) => acc + (m.regulationSec || 180), 0) / total).toFixed(1) : "-";
+      document.getElementById("kpiAttackPace").textContent = paceSec === "-" ? "-" : `${paceSec}秒`;
+
+      const chartTag = document.getElementById("chartTechPlayerTag");
+      if (chartTag) chartTag.textContent = selectedPlayer === "ALL" ? "全選手" : selectedPlayer;
+
+      const emptyNotice = document.getElementById("chartTechEmptyNotice");
+      const canvasWrapper = document.getElementById("chartTechCanvasWrapper");
+
+      if (sortedTech.length === 0) {
+        emptyNotice.classList.remove("hidden");
+        canvasWrapper.classList.add("hidden");
+      } else {
+        emptyNotice.classList.add("hidden");
+        canvasWrapper.classList.remove("hidden");
+        const topLabels = sortedTech.slice(0, 10).map(item => `${item[0]}（${findTechniqueCategory(item[0])}）`);
+        const topCounts = sortedTech.slice(0, 10).map(item => item[1]);
+
+        if (chartTechInstance) chartTechInstance.destroy();
+        chartTechInstance = new Chart(document.getElementById("chartTechCategory"), {
+          type: "bar",
+          data: {
+            labels: topLabels,
+            datasets: [{ label: "使用回数", data: topCounts, backgroundColor: "#3b82f6", borderRadius: 6 }]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } }
+          }
+        });
+      }
+
+      if (chartTimeInstance) chartTimeInstance.destroy();
+      chartTimeInstance = new Chart(document.getElementById("chartTimeDistribution"), {
+        type: "line",
+        data: {
+          labels: ["0-1分", "1-2分", "2-3分", "3-4分", "GS延長"],
+          datasets: [{ label: "アタック数", data: timeBuckets, borderColor: "#10b981", backgroundColor: "rgba(16,185,129,0.2)", fill: true, tension: 0.35 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      renderAnalyticsNotesSummary();
+    }
+
+    function renderAnalyticsNotesSummary() {
+      const container = document.getElementById("analyticsNotesSummaryContainer");
+      if (!container) return;
+      const { targetMatches } = getFilteredAnalyticsData();
+      if (targetMatches.length === 0) {
+        container.innerHTML = `<div class="col-span-2 text-center text-slate-400 py-4">該当するメモはありません</div>`;
+        return;
+      }
+      container.innerHTML = targetMatches.map(m => `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1.5">
+          <div class="font-black text-indigo-500">${escapeHtml(m.tournament)} (${escapeHtml(m.white?.name)} vs ${escapeHtml(m.blue?.name)})</div>
+          <div><span class="font-bold">【試合総括】</span>${escapeHtml(m.summary || "未記入")}</div>
+          <div><span class="font-bold">【選手傾向】</span>${escapeHtml(m.tendency || "未記入")}</div>
+        </div>`).join("");
+    }
+
+    // =========================================================================
+    // 12. 出力機能（Excel / PDF）
+    // =========================================================================
+    function buildMatchStatsForReport(m) {
+      const events = m.events || [];
+      let wIppon = 0, wWaza = 0, wYuko = 0, wShido = 0, wSmall = 0, wBig = 0, wNewaza = 0, wBad = 0;
+      let bIppon = 0, bWaza = 0, bYuko = 0, bShido = 0, bSmall = 0, bBig = 0, bNewaza = 0, bBad = 0;
+      const techCountMap = {};
+
+      events.forEach(ev => {
+        const isScoringBig = (ev.result === "IPPON" || ev.result === "WAZA-ARI" || ev.result === "YUKO" || ev.isBigAttackCounted);
+        if (ev.actor === "white") {
+          if (ev.result === "IPPON") wIppon++;
+          else if (ev.result === "WAZA-ARI") wWaza++;
+          else if (ev.result === "YUKO") wYuko++;
+          else if (ev.result === "SHIDO") wShido++;
+          if (ev.attackType === "SMALL") wSmall++;
+          else if (ev.attackType === "NEWAZA") { wNewaza++; wBig++; }
+          else if (ev.attackType === "BIG" || isScoringBig) wBig++;
+          else if (ev.attackType === "BAD") wBad++;
+        } else {
+          if (ev.result === "IPPON") bIppon++;
+          else if (ev.result === "WAZA-ARI") bWaza++;
+          else if (ev.result === "YUKO") bYuko++;
+          else if (ev.result === "SHIDO") bShido++;
+          if (ev.attackType === "SMALL") bSmall++;
+          else if (ev.attackType === "NEWAZA") { bNewaza++; bBig++; }
+          else if (ev.attackType === "BIG" || isScoringBig) bBig++;
+          else if (ev.attackType === "BAD") bBad++;
+        }
+        if (ev.tech && !GENERIC_NON_TECH_LABELS.includes(ev.tech) && ev.result !== "SHIDO" && ev.result !== "TOKETA") {
+          techCountMap[ev.tech] = (techCountMap[ev.tech] || 0) + 1;
+        }
+      });
+
+      const wEff = wSmall + wBig;
+      const bEff = bSmall + bBig;
+      const totalEff = wEff + bEff;
+      const wPct = totalEff === 0 ? 50 : Math.round((wEff / totalEff) * 100);
+      const bPct = totalEff === 0 ? 50 : (100 - wPct);
+      const topTechs = Object.entries(techCountMap).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      const parsedOutcome = parseMatchOutcome(m);
+
+      return {
+        wIppon, wWaza, wYuko, wShido, wSmall, wBig, wNewaza, wBad, wEff, wPct,
+        bIppon, bWaza, bYuko, bShido, bSmall, bBig, bNewaza, bBad, bEff, bPct,
+        totalEff, topTechs, parsedOutcome
+      };
     }
 
     function exportCurrentTabExcel() {
-      if (typeof XLSX === "undefined") { showToast("Excel出力ライブラリの読込に失敗しました", "error"); return; }
+      if (typeof XLSX === "undefined") { showToast("Excelライブラリ読込中です", "warn"); return; }
       const wb = XLSX.utils.book_new();
-      const today = new Date().toISOString().slice(0, 10);
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const oppLabel = getOpponentTheme().shortLabel;
 
-      if (currentActiveTab === "live" || currentActiveTab === "video") {
+      if (currentActiveTab === "analytics") {
+        const { targetMatches, events, selectedTeam, selectedPlayer } = getFilteredAnalyticsData();
+        const kpiRows = [
+          ["分析レポート", "選手傾向・戦術分析"],
+          ["フォーカス選手", selectedPlayer === "ALL" ? "全選手" : selectedPlayer],
+          ["チーム絞込", selectedTeam === "ALL" ? "全チーム" : selectedTeam],
+          ["勝敗成績", document.getElementById("kpiWinRecord").textContent],
+          ["対象試合数", targetMatches.length],
+          ["総アタック数", document.getElementById("kpiTotalAttacks").textContent],
+          ["決定率", document.getElementById("kpiScoringRate").textContent],
+          ["最頻出得意技", document.getElementById("kpiTopTech").textContent]
+        ];
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(kpiRows), "KPIサマリー");
+        const evRows = events.map(ev => ({
+          "大会": ev.matchTitle || "",
+          "時間": formatTimeSec(ev.timeSec),
+          "選手": ev.actorName,
+          "分類": ev.category,
+          "技名": ev.tech,
+          "判定": translateResult(ev.result),
+          "メモ": ev.memo || ""
+        }));
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(evRows), "詳細データ");
+        XLSX.writeFile(wb, `judo_analytics_${todayStr}.xlsx`);
+      } else if (currentActiveTab === "database") {
+        const rows = getSavedMatchesList().map(m => {
+          const parsed = parseMatchOutcome(m);
+          return {
+            "日時": m.date,
+            "大会名": m.tournament,
+            "階級": m.category,
+            "白選手": m.white?.name || "",
+            [`${oppLabel}選手`]: m.blue?.name || "",
+            "勝敗": parsed ? parsed.fullDisplay : "未設定",
+            "イベント数": (m.events || []).length,
+            "試合総括": m.summary || "",
+            "選手傾向": m.tendency || ""
+          };
+        });
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "試合DB一覧");
+        XLSX.writeFile(wb, `judo_database_${todayStr}.xlsx`);
+      } else {
         const m = getCurrentMatch();
         if (!m) return;
-        const ws = XLSX.utils.aoa_to_sheet(buildSingleMatchSheetData(m));
-        XLSX.utils.book_append_sheet(wb, ws, "試合分析レポート");
-        XLSX.writeFile(wb, `judo_match_${today}.xlsx`);
-        showToast("📊 試合分析データをExcel(.xlsx)出力しました", "success");
-      } else if (currentActiveTab === "analytics") {
-        const teamFilter = document.getElementById("analyticsTeamFilterSelect")?.value || "ALL";
-        const selectedPlayer = document.getElementById("analyticsPlayerSelect")?.value || "ALL";
-        const { events, wins, losses } = getFilteredAnalyticsEvents(selectedPlayer, teamFilter);
-        const rows = [
-          ["【選手傾向・戦術分析レポート】"],
-          ["対象チーム", teamFilter, "対象選手", selectedPlayer, "勝敗", `${wins}勝 ${losses}敗`],
-          [],
-          ["経過時間", "選手", "結果", "技分類", "技名", "メモ"]
+        const parsed = parseMatchOutcome(m);
+        const summaryRows = [
+          ["大会名", m.tournament],
+          ["階級", m.category],
+          ["日時", m.date],
+          ["白選手", m.white?.name || ""],
+          [`${oppLabel}選手`, m.blue?.name || ""],
+          ["勝敗", parsed ? parsed.fullDisplay : "未設定"],
+          ["試合総括", m.summary || ""],
+          ["選手傾向", m.tendency || ""]
         ];
-        events.forEach(ev => {
-          rows.push([formatTimeSec(ev.timeSec), ev._actorName || ev.actor, translateResult(ev.result), ev.category || "-", ev.tech || "-", ev.memo || ""]);
-        });
-        const ws = XLSX.utils.aoa_to_sheet(rows);
-        XLSX.utils.book_append_sheet(wb, ws, "選手傾向分析");
-        XLSX.writeFile(wb, `judo_analytics_${today}.xlsx`);
-        showToast("📊 傾向分析データをExcel(.xlsx)出力しました", "success");
-      } else {
-        const list = getSavedMatchesList();
-        const rows = [["日付", "大会名", "階級", "白選手", "相手選手", "勝敗", "白スコア", "青スコア", "試合総括", "選手傾向"]];
-        list.forEach(m => {
-          const st = computeMatchStats(m);
-          const out = parseMatchOutcome(m);
-          rows.push([m.date, m.tournament, m.category, m.white?.name, m.blue?.name, out ? out.shortDisplay : "-", `${st.white.ippon}-${st.white.waza}-${st.white.yuko}`, `${st.blue.ippon}-${st.blue.waza}-${st.blue.yuko}`, m.summary || "", m.tendency || ""]);
-        });
-        const ws = XLSX.utils.aoa_to_sheet(rows);
-        XLSX.utils.book_append_sheet(wb, ws, "試合一覧");
-        XLSX.writeFile(wb, `judo_database_${today}.xlsx`);
-        showToast("📊 試合一覧データをExcel(.xlsx)出力しました", "success");
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summaryRows), "試合概要");
+        const evRows = (m.events || []).map(ev => ({
+          "時間": formatTimeSec(ev.timeSec),
+          "陣営": ev.actor === "white" ? "白" : oppLabel,
+          "分類": ev.category,
+          "技名": ev.tech,
+          "判定": translateResult(ev.result),
+          "メモ": ev.memo || ""
+        }));
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(evRows), "時系列ログ");
+        XLSX.writeFile(wb, `judo_match_${todayStr}.xlsx`);
       }
-    }
-
-    function exportPlayerMatchListExcel() {
-      if (typeof XLSX === "undefined") return;
-      const list = getSavedMatchesList();
-      const wb = XLSX.utils.book_new();
-      const rows = [["選手名", "所属", "日付", "大会名", "対戦相手", "勝敗", "総括", "傾向"]];
-      list.forEach(m => {
-        const out = parseMatchOutcome(m);
-        rows.push([m.white?.name, m.white?.country, m.date, m.tournament, m.blue?.name, out ? (out.winnerSide === "white" ? `勝(${out.method})` : `敗(${out.method})`) : "-", m.summary || "", m.tendency || ""]);
-        rows.push([m.blue?.name, m.blue?.country, m.date, m.tournament, m.white?.name, out ? (out.winnerSide === "blue" ? `勝(${out.method})` : `敗(${out.method})`) : "-", m.summary || "", m.tendency || ""]);
-      });
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "選手別試合一覧");
-      XLSX.writeFile(wb, `judo_by_player_${new Date().toISOString().slice(0, 10)}.xlsx`);
-      showToast("📊 選手別試合一覧をExcel出力しました", "success");
-    }
-
-    function exportTournamentMatchListExcel() {
-      if (typeof XLSX === "undefined") return;
-      const list = getSavedMatchesList().slice().sort((a, b) => (a.tournament || "").localeCompare(b.tournament || "", "ja"));
-      const wb = XLSX.utils.book_new();
-      const rows = [["大会名", "日付", "階級", "白選手", "相手選手", "勝敗", "試合総括", "選手傾向"]];
-      list.forEach(m => {
-        const out = parseMatchOutcome(m);
-        rows.push([m.tournament, m.date, m.category, m.white?.name, m.blue?.name, out ? out.shortDisplay : "-", m.summary || "", m.tendency || ""]);
-      });
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "大会別試合一覧");
-      XLSX.writeFile(wb, `judo_by_tournament_${new Date().toISOString().slice(0, 10)}.xlsx`);
-      showToast("📊 大会別試合一覧をExcel出力しました", "success");
-    }
-
-    function generatePrintMatchHtml(m) {
-      const stats = computeMatchStats(m);
-      const outcome = parseMatchOutcome(m);
-      return `
-        <div class="print-match-page">
-          <div class="print-sheet-scaler" style="padding:18px;font-family:Inter,sans-serif;color:#0f172a;">
-            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #1e3a8a;padding-bottom:8px;margin-bottom:12px;">
-              <div>
-                <h1 style="font-size:20px;font-weight:900;margin:0;color:#1e3a8a;">柔道試合戦術＆アタック分析シート</h1>
-                <div style="font-size:12px;color:#475569;">${escapeHtml(m.tournament)} / ${escapeHtml(m.category)} / ${escapeHtml(m.date)}</div>
-              </div>
-              ${outcome ? `<div style="background:#fbbf24;color:#0f172a;padding:6px 12px;border-radius:8px;font-weight:900;font-size:13px;">🏆 ${escapeHtml(outcome.fullDisplay)}</div>` : ""}
-            </div>
-            <table style="width:100%;border-collapse:collapse;margin-bottom:12px;font-size:12px;">
-              <thead>
-                <tr style="background:#e2e8f0;">
-                  <th style="border:1px solid #94a3b8;padding:6px;">選手</th>
-                  <th style="border:1px solid #94a3b8;padding:6px;">一本</th>
-                  <th style="border:1px solid #94a3b8;padding:6px;">技あり</th>
-                  <th style="border:1px solid #94a3b8;padding:6px;">有効</th>
-                  <th style="border:1px solid #94a3b8;padding:6px;">指導</th>
-                  <th style="border:1px solid #94a3b8;padding:6px;">スモール</th>
-                  <th style="border:1px solid #94a3b8;padding:6px;">ビッグ</th>
-                  <th style="border:1px solid #94a3b8;padding:6px;">寝技展開</th>
-                  <th style="border:1px solid #94a3b8;padding:6px;">バッド</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td style="border:1px solid #94a3b8;padding:6px;font-weight:800;">⬜ ${escapeHtml(m.white?.name)} (${escapeHtml(m.white?.country)})</td>
-                  <td style="border:1px solid #94a3b8;padding:6px;text-align:center;">${stats.white.ippon}</td>
-                  <td style="border:1px solid #94a3b8;padding:6px;text-align:center;">${stats.white.waza}</td>
-                  <td style="border:1px solid #94a3b8;padding:6px;text-align:center;">${stats.white.yuko}</td>
-                  <td style="border:1px solid #94a3b8;padding:6px;text-align:center;">${stats.white.shido}</td>
-                  <td style="border:1px solid #94a3b8;padding:6px;text-align:center;">${stats.white.small}</td>
-                  <td style="border:1px solid #94a3b8;padding:6px;text-align:center;font-weight:800;color:#1d4ed8;">${stats.white.big}</td>
-                  <td style="border:1px solid #94a3b8;padding:6px;text-align:center;">${stats.white.newaza}</td>
-                  <td style="border:1px solid #94a3b8;padding:6px;text-align:center;">${stats.white.bad}</td>
-                </tr>
-                <tr style="background:#f8fafc;">
-                  <td style="border:1px solid #94a3b8;padding:6px;font-weight:800;">🟦 ${escapeHtml(m.blue?.name)} (${escapeHtml(m.blue?.country)})</td>
-                  <td style="border:1px solid #94a3b8;padding:6px;text-align:center;">${stats.blue.ippon}</td>
-                  <td style="border:1px solid #94a3b8;padding:6px;text-align:center;">${stats.blue.waza}</td>
-                  <td style="border:1px solid #94a3b8;padding:6px;text-align:center;">${stats.blue.yuko}</td>
-                  <td style="border:1px solid #94a3b8;padding:6px;text-align:center;">${stats.blue.shido}</td>
-                  <td style="border:1px solid #94a3b8;padding:6px;text-align:center;">${stats.blue.small}</td>
-                  <td style="border:1px solid #94a3b8;padding:6px;text-align:center;font-weight:800;color:#1d4ed8;">${stats.blue.big}</td>
-                  <td style="border:1px solid #94a3b8;padding:6px;text-align:center;">${stats.blue.newaza}</td>
-                  <td style="border:1px solid #94a3b8;padding:6px;text-align:center;">${stats.blue.bad}</td>
-                </tr>
-              </tbody>
-            </table>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
-              <div style="border:1px solid #cbd5e1;border-radius:8px;padding:8px;font-size:11px;">
-                <div style="font-weight:900;color:#1e3a8a;margin-bottom:4px;">【試合総括】</div>
-                <div style="white-space:pre-wrap;">${escapeHtml(m.summary || "未記入")}</div>
-              </div>
-              <div style="border:1px solid #cbd5e1;border-radius:8px;padding:8px;font-size:11px;">
-                <div style="font-weight:900;color:#4338ca;margin-bottom:4px;">【選手傾向】</div>
-                <div style="white-space:pre-wrap;">${escapeHtml(m.tendency || "未記入")}</div>
-              </div>
-            </div>
-            <div style="font-size:11px;font-weight:900;margin-bottom:4px;">時系列イベントログ（上位25件）</div>
-            <table style="width:100%;border-collapse:collapse;font-size:10px;">
-              <thead>
-                <tr style="background:#f1f5f9;">
-                  <th style="border:1px solid #cbd5e1;padding:4px;">時間</th>
-                  <th style="border:1px solid #cbd5e1;padding:4px;">選手</th>
-                  <th style="border:1px solid #cbd5e1;padding:4px;">技名</th>
-                  <th style="border:1px solid #cbd5e1;padding:4px;">結果</th>
-                  <th style="border:1px solid #cbd5e1;padding:4px;">メモ</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${(m.events || []).slice(0, 25).map(ev => `
-                  <tr>
-                    <td style="border:1px solid #cbd5e1;padding:4px;font-family:monospace;">${formatTimeSec(ev.timeSec)}</td>
-                    <td style="border:1px solid #cbd5e1;padding:4px;">${ev.actor === "white" ? "白" : "青"}</td>
-                    <td style="border:1px solid #cbd5e1;padding:4px;font-weight:700;">${escapeHtml(ev.tech)}</td>
-                    <td style="border:1px solid #cbd5e1;padding:4px;">${translateResult(ev.result)}</td>
-                    <td style="border:1px solid #cbd5e1;padding:4px;">${escapeHtml(ev.memo || "")}</td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
+      showToast("📊 Excelファイルを出力しました", "success");
     }
 
     function exportCurrentTabPDF() {
-      const container = document.getElementById("printReportContainer");
-      if (!container) return;
       const m = getCurrentMatch();
       if (!m) return;
-      container.innerHTML = generatePrintMatchHtml(m);
-      setTimeout(() => window.print(), 150);
+      renderSingleMatchPrintSheet(m);
+      setTimeout(() => window.print(), 250);
     }
 
     function exportAllMatchesBatchPDF() {
-      const container = document.getElementById("printReportContainer");
       const list = getSavedMatchesList();
-      if (!container || list.length === 0) { showToast("出力対象の登録済み試合がありません", "warn"); return; }
-      container.innerHTML = list.map(m => generatePrintMatchHtml(m)).join("");
-      setTimeout(() => window.print(), 180);
+      if (list.length === 0) { showToast("出力対象の保存済み試合がありません", "warn"); return; }
+      const container = document.getElementById("printReportContainer");
+      container.innerHTML = list.map(m => buildSingleMatchPrintHtml(m)).join("");
+      setTimeout(() => window.print(), 300);
     }
 
-    function exportPlayerMatchListPDF() { exportAllMatchesBatchPDF(); }
-    function exportTournamentMatchListPDF() { exportAllMatchesBatchPDF(); }
+    function buildSingleMatchPrintHtml(m) {
+      const st = buildMatchStatsForReport(m);
+      const oppLabel = getOpponentTheme().shortLabel;
+      const outcomeStr = st.parsedOutcome ? st.parsedOutcome.fullDisplay : "勝敗未設定";
+      const rows = (m.events || []).map(ev => `
+        <tr style="border-bottom:1px solid #cbd5e1;">
+          <td style="padding:3px 6px;font-family:monospace;">${formatTimeSec(ev.timeSec)}</td>
+          <td style="padding:3px 6px;font-weight:bold;">${ev.actor === "white" ? "白" : oppLabel}</td>
+          <td style="padding:3px 6px;">${escapeHtml(ev.tech)} (${escapeHtml(ev.category)})</td>
+          <td style="padding:3px 6px;">${translateResult(ev.result)}</td>
+          <td style="padding:3px 6px;">${escapeHtml(ev.memo || "")}</td>
+        </tr>`).join("");
+      return `
+        <div class="print-match-page">
+          <div class="print-sheet-scaler" style="padding:12px;font-family:sans-serif;color:#0f172a;">
+            <div style="border-bottom:2px solid #1e3a8a;padding-bottom:6px;margin-bottom:8px;display:flex;justify-content:space-between;">
+              <div>
+                <div style="font-size:16px;font-weight:900;">${escapeHtml(m.tournament)} ／ ${escapeHtml(m.category)}</div>
+                <div style="font-size:11px;color:#475569;">${escapeHtml(m.date)} ｜ 勝敗: <strong>${escapeHtml(outcomeStr)}</strong></div>
+              </div>
+              <div style="font-size:11px;font-weight:bold;color:#1e3a8a;">JUDO TACTICAL ANALYZER</div>
+            </div>
+            <div style="display:flex;gap:10px;margin-bottom:10px;">
+              <div style="flex:1;border:1px solid #94a3b8;border-radius:6px;padding:6px;">
+                <div style="font-weight:900;">⬜ ${escapeHtml(m.white?.name)}</div>
+                <div style="font-size:11px;">【I】${st.wIppon} 【W】${st.wWaza} 【Y】${st.wYuko} 【S】${st.wShido}</div>
+              </div>
+              <div style="flex:1;border:1px solid #2563eb;border-radius:6px;padding:6px;">
+                <div style="font-weight:900;color:#1d4ed8;">${escapeHtml(oppLabel)} ${escapeHtml(m.blue?.name)}</div>
+                <div style="font-size:11px;">【I】${st.bIppon} 【W】${st.bWaza} 【Y】${st.bYuko} 【S】${st.bShido}</div>
+              </div>
+            </div>
+            <div style="margin-bottom:8px;font-size:11px;background:#f8fafc;padding:6px;border-radius:6px;border:1px solid #e2e8f0;">
+              <div><strong>【試合総括】</strong>${escapeHtml(m.summary || "未記入")}</div>
+              <div style="margin-top:4px;"><strong>【選手傾向】</strong>${escapeHtml(m.tendency || "未記入")}</div>
+            </div>
+            <table style="width:100%;border-collapse:collapse;font-size:10px;">
+              <thead><tr style="background:#e2e8f0;text-align:left;"><th style="padding:3px 6px;">時間</th><th style="padding:3px 6px;">陣営</th><th style="padding:3px 6px;">技名</th><th style="padding:3px 6px;">判定</th><th style="padding:3px 6px;">メモ</th></tr></thead>
+              <tbody>${rows || `<tr><td colspan="5" style="padding:6px;text-align:center;">記録なし</td></tr>`}</tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function renderSingleMatchPrintSheet(m) {
+      document.getElementById("printReportContainer").innerHTML = buildSingleMatchPrintHtml(m);
+    }
+
+    function exportPlayerMatchListExcel() { exportCurrentTabExcel(); }
+    function exportPlayerMatchListPDF() { exportCurrentTabPDF(); }
+    function exportTournamentMatchListExcel() { exportCurrentTabExcel(); }
+    function exportTournamentMatchListPDF() { exportCurrentTabPDF(); }
 
     function exportAllJSON() {
-      const payload = { exportedAt: new Date().toISOString(), matches, savedPlayers, currentMatchId };
-      downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), `judo_backup_${new Date().toISOString().slice(0, 10)}.json`);
-      showToast("💾 JSONバックアップを保存しました", "success");
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ matches, savedPlayers }, null, 2));
+      const a = document.createElement("a");
+      a.href = dataStr;
+      a.download = `judo_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
     }
 
     function importJSON(event) {
@@ -5006,19 +5115,14 @@
       reader.onload = (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
-          if (Array.isArray(parsed.matches) && parsed.matches.length > 0) {
-            matches = parsed.matches;
-            currentMatchId = parsed.currentMatchId || matches[0].id;
-            if (Array.isArray(parsed.savedPlayers)) {
-              savedPlayers = parsed.savedPlayers;
-              persistSavedPlayersToLocal();
-            }
-            saveToStorage();
-            refreshAllMatchViews(getCurrentMatch());
-            showToast("JSONデータを読み込みました", "success");
-          }
+          if (Array.isArray(parsed.matches)) matches = parsed.matches;
+          if (Array.isArray(parsed.savedPlayers)) savedPlayers = parsed.savedPlayers;
+          saveToStorage();
+          persistSavedPlayersToLocal();
+          refreshAllMatchViews(getCurrentMatch());
+          showToast("JSONデータを読み込みました", "success");
         } catch (err) {
-          showToast("JSONの読み込みに失敗しました", "error");
+          showToast("JSON読込に失敗しました", "error");
         }
       };
       reader.readAsText(file);
@@ -5027,92 +5131,97 @@
     function exportCurrentMatchCSV() {
       const m = getCurrentMatch();
       if (!m) return;
-      const rows = buildSingleMatchSheetData(m);
-      const csv = rows.map(r => r.map(c => `"${String(c || "").replace(/"/g, '""')}"`).join(",")).join("\n");
-      downloadBlob(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" }), `judo_match_${new Date().toISOString().slice(0, 10)}.csv`);
-      showToast("CSVファイルを出力しました", "success");
+      const lines = [["時間", "選手", "分類", "技名", "判定", "メモ"]];
+      (m.events || []).forEach(ev => {
+        lines.push([formatTimeSec(ev.timeSec), ev.actor === "white" ? m.white?.name : m.blue?.name, ev.category, ev.tech, translateResult(ev.result), ev.memo || ""]);
+      });
+      const csv = "\uFEFF" + lines.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = "data:text/csv;charset=utf-8," + encodeURIComponent(csv);
+      a.download = `judo_match_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
     }
 
     // =========================================================================
-    // 13. モーダル・タブ・テーマ・初期化処理
+    // 13. タブ切替・モーダル・テーマ・リセット・初期化
     // =========================================================================
-    function switchMainTab(tabId) {
-      currentActiveTab = tabId;
+    function switchMainTab(tabName) {
+      currentActiveTab = tabName;
       document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
-      const target = document.getElementById("tabContent-" + tabId);
-      if (target) target.classList.remove("hidden");
+      document.getElementById(`tabContent-${tabName}`)?.classList.remove("hidden");
 
       document.querySelectorAll(".tab-btn").forEach(btn => {
         btn.className = "tab-btn px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-bold bg-slate-200/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 whitespace-nowrap transition";
       });
-      const activeBtn = document.getElementById("tabBtn-" + tabId);
-      if (activeBtn) {
-        activeBtn.className = "tab-btn px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-extrabold bg-blue-600 text-white shadow-xs whitespace-nowrap transition";
-      }
+      const activeBtn = document.getElementById(`tabBtn-${tabName}`);
+      if (activeBtn) activeBtn.className = "tab-btn px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-extrabold bg-blue-600 text-white shadow-xs whitespace-nowrap transition";
 
-      if (tabId === "analytics") renderAnalyticsDashboard();
-      if (tabId === "database") renderMatchDatabaseTable();
-    }
-
-    function toggleTheme() {
-      const html = document.documentElement;
-      const isDark = html.classList.toggle("dark");
-      document.getElementById("themeIcon").textContent = isDark ? "☀️" : "🌙";
+      if (tabName === "analytics") renderAnalyticsDashboard();
+      if (tabName === "database") renderMatchDatabaseTable();
     }
 
     function openMatchModal(mode) {
       matchModalMode = mode;
+      refreshTournamentAndCategoryLists();
       const m = getCurrentMatch();
       document.getElementById("matchModalTitle").textContent = mode === "create" ? "新規試合登録" : "試合情報編集";
-      document.getElementById("modalTournament").value = mode === "create" ? (m?.tournament || "全国柔道大会 2026") : (m?.tournament || "");
-      document.getElementById("modalCategory").value = mode === "create" ? (m?.category || "階級未設定") : (m?.category || "");
-      document.getElementById("modalDate").value = mode === "create" ? new Date().toISOString().slice(0, 10) : (m?.date || "");
-      document.getElementById("modalWhiteName").value = mode === "create" ? "" : (m?.white?.name || "");
-      document.getElementById("modalWhiteCountry").value = mode === "create" ? "" : (m?.white?.country || "");
-      document.getElementById("modalWhiteStance").value = mode === "create" ? "右組み" : (m?.white?.stance || "右組み");
-      document.getElementById("modalBlueName").value = mode === "create" ? "" : (m?.blue?.name || "");
-      document.getElementById("modalBlueCountry").value = mode === "create" ? "" : (m?.blue?.country || "");
-      document.getElementById("modalBlueStance").value = mode === "create" ? "左組み" : (m?.blue?.stance || "左組み");
+      document.getElementById("modalTournament").value = mode === "edit" && m ? m.tournament : "";
+      document.getElementById("modalCategory").value = mode === "edit" && m ? m.category : "";
+      document.getElementById("modalTournamentSelect").value = "";
+      document.getElementById("modalCategorySelect").value = "";
+      document.getElementById("modalDate").value = mode === "edit" && m ? m.date : new Date().toISOString().slice(0, 10);
+      document.getElementById("modalWhiteName").value = mode === "edit" && m ? m.white?.name || "" : "";
+      document.getElementById("modalWhiteCountry").value = mode === "edit" && m ? m.white?.country || "" : "";
+      document.getElementById("modalWhiteStance").value = mode === "edit" && m ? m.white?.stance || "右組み" : "右組み";
+      document.getElementById("modalBlueName").value = mode === "edit" && m ? m.blue?.name || "" : "";
+      document.getElementById("modalBlueCountry").value = mode === "edit" && m ? m.blue?.country || "" : "";
+      document.getElementById("modalBlueStance").value = mode === "edit" && m ? m.blue?.stance || "左組み" : "左組み";
       document.getElementById("matchModal").classList.remove("hidden");
     }
 
-    function closeMatchModal() {
-      document.getElementById("matchModal").classList.add("hidden");
-    }
+    function closeMatchModal() { document.getElementById("matchModal").classList.add("hidden"); }
 
     function saveMatchModal() {
-      const tournament = document.getElementById("modalTournament").value.trim() || "大会名未設定";
-      const category = document.getElementById("modalCategory").value.trim() || "階級未設定";
+      const tour = document.getElementById("modalTournament").value.trim() || "全国柔道大会 2026";
+      const cat = document.getElementById("modalCategory").value.trim() || "階級未設定";
       const date = document.getElementById("modalDate").value || new Date().toISOString().slice(0, 10);
       const wName = document.getElementById("modalWhiteName").value.trim() || "白選手";
-      const wCountry = document.getElementById("modalWhiteCountry").value.trim();
+      const wCtry = document.getElementById("modalWhiteCountry").value.trim();
       const wStance = document.getElementById("modalWhiteStance").value;
       const bName = document.getElementById("modalBlueName").value.trim() || "青選手";
-      const bCountry = document.getElementById("modalBlueCountry").value.trim();
+      const bCtry = document.getElementById("modalBlueCountry").value.trim();
       const bStance = document.getElementById("modalBlueStance").value;
 
-      // 入力された選手を端末ローカル保存マスタへ自動保存
-      upsertSavedPlayer(wName, wCountry, wStance, true);
-      upsertSavedPlayer(bName, bCountry, bStance, true);
+      // 両選手を自動的に端末ローカル保存
+      upsertSavedPlayer(wName, wCtry, wStance, true);
+      upsertSavedPlayer(bName, bCtry, bStance, true);
 
       if (matchModalMode === "create") {
         const newMatch = {
           id: "match_" + Date.now(),
-          tournament, category, date,
+          _isWorkingDraft: true,
+          isExplicitlySaved: false,
+          tournament: tour,
+          category: cat,
+          date,
           regulationSec: liveRegulationSec,
-          white: { name: wName, country: wCountry, stance: wStance },
-          blue: { name: bName, country: bCountry, stance: bStance },
-          events: [], outcome: "", summary: "", tendency: "", isExplicitlySaved: false
+          white: { name: wName, country: wCtry, stance: wStance },
+          blue: { name: bName, country: bCtry, stance: bStance },
+          events: [],
+          outcome: "",
+          summary: "",
+          tendency: ""
         };
         matches.unshift(newMatch);
         currentMatchId = newMatch.id;
-        resetLiveTimer();
       } else {
         const m = getCurrentMatch();
         if (m) {
-          m.tournament = tournament; m.category = category; m.date = date;
-          m.white = { name: wName, country: wCountry, stance: wStance };
-          m.blue = { name: bName, country: bCountry, stance: bStance };
+          m.tournament = tour;
+          m.category = cat;
+          m.date = date;
+          m.white = { name: wName, country: wCtry, stance: wStance };
+          m.blue = { name: bName, country: bCtry, stance: bStance };
         }
       }
       saveToStorage();
@@ -5121,31 +5230,48 @@
       showToast("試合・選手情報を保存しました", "success");
     }
 
+    function resetCurrentMatchData(skipConfirm = false) {
+      if (!skipConfirm && !window.confirm("現在の試合のスコア・アタック・タイマー・メモをすべてリセットしますか？")) return;
+      const m = getCurrentMatch();
+      if (!m) return;
+      stopOsaekomi(false);
+      resetLiveTimer();
+      m.events = [];
+      m.outcome = "";
+      m.summary = "";
+      m.tendency = "";
+      m.resetAt = Date.now();
+      saveToStorage();
+      refreshAllMatchViews(m);
+      showToast("🔄 試合データをリセットしました", "info");
+    }
+
     function populateTechniqueList() {
       const cat = document.getElementById("tagCategorySelect").value;
       const sel = document.getElementById("tagTechSelect");
-      const list = JUDO_TECHNIQUES[cat] || ["背負投"];
+      if (!sel) return;
+      const list = JUDO_TECHNIQUES[cat] || [];
       sel.innerHTML = list.map(t => `<option value="${t}">${t}</option>`).join("");
     }
 
-    function populateEditTechniqueList() {
+    function populateEditTechniqueList(selectedTech = "") {
       const cat = document.getElementById("editEventCategory").value;
       const sel = document.getElementById("editEventTech");
+      if (!sel) return;
       const list = JUDO_TECHNIQUES[cat] || [cat];
       sel.innerHTML = list.map(t => `<option value="${t}">${t}</option>`).join("");
+      if (selectedTech && list.includes(selectedTech)) sel.value = selectedTech;
     }
 
     function openEditEventModal(evId) {
       const m = getCurrentMatch();
-      if (!m) return;
-      const ev = (m.events || []).find(e => e.id === evId);
+      const ev = m?.events?.find(e => e.id === evId);
       if (!ev) return;
       document.getElementById("editEventId").value = ev.id;
       document.getElementById("editEventTime").value = ev.timeSec;
       document.getElementById("editEventResult").value = ev.result;
       document.getElementById("editEventCategory").value = ev.category || "手技";
-      populateEditTechniqueList();
-      document.getElementById("editEventTech").value = ev.tech;
+      populateEditTechniqueList(ev.tech);
       document.getElementById("editEventMemo").value = ev.memo || "";
       document.getElementById("editEventModal").classList.remove("hidden");
     }
@@ -5154,10 +5280,10 @@
 
     function saveEditedEvent() {
       const m = getCurrentMatch();
-      const id = document.getElementById("editEventId").value;
-      const ev = (m?.events || []).find(e => e.id === id);
+      const evId = document.getElementById("editEventId").value;
+      const ev = m?.events?.find(e => e.id === evId);
       if (!ev) return;
-      ev.timeSec = Math.max(0, Number(document.getElementById("editEventTime").value) || 0);
+      ev.timeSec = Number(document.getElementById("editEventTime").value) || 0;
       ev.result = document.getElementById("editEventResult").value;
       ev.category = document.getElementById("editEventCategory").value;
       ev.tech = document.getElementById("editEventTech").value;
@@ -5166,17 +5292,24 @@
       saveToStorage();
       refreshAllMatchViews(m);
       closeEditEventModal();
+      showToast("記録を更新しました", "success");
     }
 
     function deleteEditedEvent() {
       const m = getCurrentMatch();
-      const id = document.getElementById("editEventId").value;
+      const evId = document.getElementById("editEventId").value;
       if (!m) return;
-      m.events = (m.events || []).filter(e => e.id !== id);
-      deletedEventIds.push(id);
+      m.events = m.events.filter(e => e.id !== evId);
+      deletedEventIds.push(evId);
       saveToStorage();
       refreshAllMatchViews(m);
       closeEditEventModal();
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle("dark");
+      document.getElementById("themeIcon").textContent = isDark ? "☀️" : "🌙";
     }
 
     function openPwaInstallModal() { document.getElementById("pwaInstallModal").classList.remove("hidden"); }
@@ -5184,52 +5317,51 @@
     function dismissIosPwaBanner() { document.getElementById("iosPwaBanner").classList.add("hidden"); }
     function triggerNativePwaInstall() { if (deferredPwaPrompt) { deferredPwaPrompt.prompt(); deferredPwaPrompt = null; } }
 
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPwaPrompt = e;
-      const btn = document.getElementById("btnNativePwaPrompt");
-      if (btn) btn.classList.remove("hidden");
-    });
-
-    window.addEventListener("DOMContentLoaded", () => {
+    // 初期化実行
+    window.addEventListener("DOMContentLoaded", async () => {
       loadSavedPlayersFromLocal();
       loadFromStorage();
-      restoreFromIDBBackupIfNeeded();
-      requestDurablePersistentStorage();
       registerLifecyclePersistenceHooks();
-
-      try {
-        const savedMode = localStorage.getItem(COMP_MODE_PREF_KEY);
-        if (savedMode === "domestic" || savedMode === "international") setCompetitionMode(savedMode);
-        else setCompetitionMode("international");
-
-        const autoTech = localStorage.getItem(AUTO_TECH_PREF_KEY);
-        if (autoTech === "true") {
-          const cb = document.getElementById("autoBigAttackTechCheckbox");
-          if (cb) cb.checked = true;
-          toggleAutoBigAttackTechMode(true);
-        }
-      } catch (e) {}
-
+      requestDurablePersistentStorage();
       populateTechniqueList();
-      const overrideSel = document.getElementById("quickOverrideTechSelect");
-      if (overrideSel) {
+
+      const quickSel = document.getElementById("quickOverrideTechSelect");
+      if (quickSel) {
         const allTechs = Object.values(JUDO_TECHNIQUES).flat();
-        overrideSel.innerHTML = allTechs.map(t => `<option value="${t}">${t}</option>`).join("");
+        quickSel.innerHTML = allTechs.map(t => `<option value="${t}">${t}</option>`).join("");
       }
+
+      const savedMode = localStorage.getItem(COMP_MODE_PREF_KEY) || "international";
+      setCompetitionMode(savedMode);
+
+      const savedAutoTech = localStorage.getItem(AUTO_TECH_PREF_KEY) === "true";
+      const techChk = document.getElementById("autoBigAttackTechCheckbox");
+      if (techChk) techChk.checked = savedAutoTech;
+      toggleAutoBigAttackTechMode(savedAutoTech);
 
       const cur = getCurrentMatch();
       if (cur) {
         liveRegulationSec = cur.regulationSec || 180;
         refreshAllMatchViews(cur);
+        updateLiveTimerDisplay();
       }
-      updateLiveTimerDisplay();
-      refreshOfflineNetworkUI();
 
-      if (isIOSOrIPadOS()) {
-        const isStandalone = window.navigator.standalone === true;
-        if (!isStandalone) document.getElementById("iosPwaBanner").classList.remove("hidden");
+      await restoreFromIDBBackupIfNeeded();
+
+      const vidPlayer = document.getElementById("matchVideoPlayer");
+      if (vidPlayer) {
+        vidPlayer.addEventListener("timeupdate", () => {
+          document.getElementById("videoCurrentTimeText").textContent = formatTimeSec(vidPlayer.currentTime);
+          document.getElementById("videoSeekSlider").value = vidPlayer.currentTime;
+        });
+        vidPlayer.addEventListener("loadedmetadata", () => {
+          document.getElementById("videoSeekSlider").max = vidPlayer.duration || 240;
+          document.getElementById("videoDurationText").textContent = formatTimeSec(vidPlayer.duration || 240);
+        });
       }
+
+      const autoCamPref = localStorage.getItem(AUTO_CAM_PREF_KEY);
+      if (autoCamPref !== "false") startLiveCamera(true);
     });
   </script>
 </body>
